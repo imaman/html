@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מתרגלים למבדק המיפוי – כיתה ו׳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Varela+Round&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F9FF; --grid:rgba(70,110,200,.10); --surface:#FFFFFF; --surface2:#FBFCFF;
+  --ink:#23305A; --muted:#66709A; --line:#DCE4F5;
+  --hl:#FFD23F; --hl-s:#FFF4C2; --hl-ink:#23305A;
+  --nat:#3B82F6; --nat-s:#E3EEFF;
+  --frac:#B455E8; --frac-s:#F5E6FF;
+  --dec:#F27C2E; --dec-s:#FFEBDC;
+  --more:#0FA697; --more-s:#DBF6F2;
+  --geo:#2BA84A; --geo-s:#DFF5E5;
+  --shape:#E3F0FF; --ans:#E3F7E8; --ans-ink:#1D6B33;
+  --shadow:0 4px 0 rgba(35,48,90,.10);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141A2E; --grid:rgba(140,170,255,.07); --surface:#1F2740; --surface2:#1A2138;
+    --ink:#EEF2FF; --muted:#A3ADD1; --line:#33406A;
+    --hl:#FFD23F; --hl-s:#4A3F12; --hl-ink:#23305A;
+    --nat-s:#1D2F55; --frac-s:#34204A; --dec-s:#432A19; --more-s:#123D3A; --geo-s:#173A22;
+    --shape:#1E3254; --ans:#173A22; --ans-ink:#9BE3AE;
+    --shadow:0 4px 0 rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141A2E; --grid:rgba(140,170,255,.07); --surface:#1F2740; --surface2:#1A2138;
+  --ink:#EEF2FF; --muted:#A3ADD1; --line:#33406A;
+  --hl:#FFD23F; --hl-s:#4A3F12; --hl-ink:#23305A;
+  --nat-s:#1D2F55; --frac-s:#34204A; --dec-s:#432A19; --more-s:#123D3A; --geo-s:#173A22;
+  --shape:#1E3254; --ans:#173A22; --ans-ink:#9BE3AE;
+  --shadow:0 4px 0 rgba(0,0,0,.35);
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100%; color:var(--ink);
+  font-family:"Varela Round","Rubik",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px;
+  line-height:1.5;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+h1,h2,h3{font-family:"Secular One","Rubik",system-ui,sans-serif;font-weight:400;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--nat);outline-offset:2px}
+
+/* ---------- header ---------- */
+header.hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:8px 0 18px}
+.ruler{flex:1 1 100%;height:22px;border-radius:6px;background:
+  repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 13px) bottom/100% 9px no-repeat,
+  repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 65px) bottom/100% 18px no-repeat;
+  opacity:.55}
+.hero h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.1}
+.hero p{margin:6px 0 0;color:var(--muted);font-size:1.05rem;max-width:62ch}
+.badge{display:inline-block;background:var(--hl);color:var(--hl-ink);font-family:"Secular One",sans-serif;
+  padding:4px 14px;border-radius:999px;transform:rotate(-3deg);box-shadow:var(--shadow);font-size:1rem}
+
+/* ---------- steps ---------- */
+.step{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
+.step .n{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:"Secular One",sans-serif;font-size:1.15rem;flex:none}
+.step h2{font-size:1.45rem}
+.step .hint{color:var(--muted);font-size:.95rem}
+
+/* ---------- table ---------- */
+.tblwrap{overflow-x:auto;background:var(--surface);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+table{border-collapse:separate;border-spacing:6px;width:100%}
+thead th{font-family:"Rubik",sans-serif;font-weight:700;font-size:.85rem;color:var(--muted);padding:6px 4px 0;white-space:nowrap}
+thead th .bars{display:flex;gap:2px;justify-content:center;margin-top:3px}
+thead th .bars i{width:6px;height:6px;border-radius:2px;background:var(--line)}
+thead th .bars i.f{background:var(--dec)}
+th.corner{text-align:right}
+.g-nat{--gc:var(--nat);--gc-s:var(--nat-s)}
+.g-frac{--gc:var(--frac);--gc-s:var(--frac-s)}
+.g-dec{--gc:var(--dec);--gc-s:var(--dec-s)}
+.g-more{--gc:var(--more);--gc-s:var(--more-s)}
+.g-geo{--gc:var(--geo);--gc-s:var(--geo-s)}
+tr.grp td{padding:10px 2px 0}
+tr.grp span{display:inline-block;background:var(--gc);color:#fff;font-family:"Secular One",sans-serif;padding:2px 14px;border-radius:10px 10px 10px 2px;font-size:1rem}
+th.topic{position:sticky;right:0;z-index:2;background:var(--surface);text-align:right;padding:0;min-width:150px}
+.tbtn{display:flex;align-items:center;gap:8px;width:100%;border:0;background:var(--gc-s);border-radius:14px;padding:8px 10px;font-family:"Rubik",sans-serif;font-weight:700;font-size:.98rem;text-align:right;min-height:58px;border-inline-start:6px solid var(--gc)}
+.tbtn .ic{font-size:1.25rem}
+.tbtn:hover{filter:brightness(.97)}
+td.c{padding:0;vertical-align:stretch;height:1px}
+.cell{position:relative;width:100%;height:100%;min-width:112px;min-height:58px;display:flex;align-items:center;gap:7px;padding:7px 8px;
+  border:2px dashed var(--line);border-radius:14px;background:var(--surface2);text-align:right;font-size:.86rem;line-height:1.25;transition:transform .12s,background .12s,border-color .12s}
+.cell .lv{flex:none;width:24px;height:24px;border-radius:50%;background:var(--gc-s);color:var(--gc);display:grid;place-items:center;font-family:"Rubik",sans-serif;font-weight:700;font-size:.85rem}
+.cell:hover{border-color:var(--gc)}
+.cell.on{background:var(--hl-s);border:2px solid var(--hl);transform:translateY(-2px);box-shadow:0 3px 0 var(--hl)}
+.cell.on .lv{background:var(--hl);color:var(--hl-ink)}
+.cell.on::after{content:"★";position:absolute;top:-10px;left:-6px;width:24px;height:24px;border-radius:50%;background:var(--hl);color:var(--hl-ink);display:grid;place-items:center;font-size:.85rem;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+@media (prefers-reduced-motion:reduce){.cell{transition:none}.cell.on{transform:none}}
+
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 14px;font-size:.92rem}
+.chip:hover{border-color:var(--ink)}
+
+/* ---------- action bar ---------- */
+.bar{position:sticky;bottom:0;z-index:5;margin-top:16px;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
+.barin{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--ink);color:var(--bg);border-radius:22px;padding:12px 18px;box-shadow:0 6px 18px rgba(20,26,46,.25)}
+.count{font-family:"Rubik",sans-serif;font-weight:700;white-space:nowrap}
+.sl{display:flex;align-items:center;gap:10px;flex:1 1 260px}
+.sl label{white-space:nowrap}
+.sl output{min-width:44px;height:44px;border-radius:12px;background:var(--hl);color:var(--hl-ink);display:grid;place-items:center;font-family:"Secular One",sans-serif;font-size:1.35rem}
+input[type=range]{flex:1;accent-color:var(--hl);height:28px;min-width:120px}
+.go{border:0;background:var(--hl);color:var(--hl-ink);font-family:"Secular One",sans-serif;font-size:1.2rem;padding:10px 22px;border-radius:14px;box-shadow:0 4px 0 #C99A00;white-space:nowrap}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #C99A00}
+.go:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+/* ---------- worksheet ---------- */
+#out{margin-top:10px}
+.sheethead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:26px 0 6px}
+.sheethead h2{font-size:1.9rem}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tool{border:2px solid var(--ink);background:var(--surface);border-radius:12px;padding:7px 14px;font-family:"Rubik",sans-serif;font-weight:700;font-size:.95rem;box-shadow:var(--shadow)}
+.tool[aria-pressed="true"]{background:var(--ans);border-color:var(--geo)}
+.namebar{display:flex;gap:28px;flex-wrap:wrap;color:var(--muted);margin:4px 0 8px}
+.namebar span{display:inline-block;min-width:150px;border-bottom:2px dotted var(--muted);margin-inline-start:6px}
+.tsec{margin-top:20px}
+.tsec h3{display:inline-flex;align-items:center;gap:8px;font-size:1.3rem;background:var(--gc-s);border-inline-start:6px solid var(--gc);padding:3px 14px 3px 16px;border-radius:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px 16px;margin-top:20px}
+.card{position:relative;background:var(--surface);border:2px solid var(--line);border-top:6px solid var(--gc);border-radius:18px;padding:18px 16px 14px;box-shadow:var(--shadow);break-inside:avoid}
+.num{position:absolute;top:-15px;right:14px;min-width:32px;height:32px;padding:0 8px;border-radius:999px;background:var(--gc);color:#fff;display:grid;place-items:center;font-family:"Rubik",sans-serif;font-weight:700}
+.tag{font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.qq{font-size:1.3rem;line-height:2}
+.wp{font-size:1.06rem;line-height:1.85}
+.ins{font-size:.92rem;color:var(--muted);line-height:1.5;margin-bottom:2px}
+.m{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Rubik",sans-serif;font-weight:500;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .12em;font-size:.82em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .18em}
+.blank{display:inline-block;min-width:70px;height:1.1em;border-bottom:2.5px dotted var(--muted);vertical-align:baseline;margin-left:4px}
+.circ{display:inline-block;width:1.15em;height:1.15em;border:2.5px solid var(--muted);border-radius:50%;vertical-align:middle;margin:0 .35em}
+.ans{display:none;margin-top:10px;padding:7px 12px;border-radius:12px;background:var(--ans);color:var(--ans-ink);font-size:1.02rem;line-height:1.8}
+body.show .ans{display:block}
+svg{direction:ltr}
+.shape{display:block;margin:8px auto 0;height:auto}
+.shp{fill:var(--shape);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.hole{fill:var(--surface);stroke:var(--ink);stroke-width:2.5}
+.dsh{stroke:var(--dec);stroke-width:2;stroke-dasharray:6 4}
+.lbl{fill:var(--ink);font:700 15px Rubik,sans-serif;text-anchor:middle;dominant-baseline:middle}
+.nl{display:block;width:100%;max-width:520px;margin:6px auto 0}
+.ax,.tk{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
+.axh{fill:var(--ink)}
+.nlt{fill:var(--ink);font:700 15px Rubik,sans-serif;text-anchor:middle}
+.arr{fill:var(--dec)}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+
+@media (max-width:600px){
+  .wrap{padding:14px 10px 30px}
+  .barin{gap:10px;padding:10px 12px}
+  .go{flex:1}
+}
+@media print{
+  html:root:not(#p){--bg:#fff;--surface:#fff;--surface2:#fff;--ink:#111;--muted:#555;--line:#bbb;--shape:#eef3fb;--ans:#eef7ef;--ans-ink:#1d6b33;
+    --nat-s:#eef4ff;--frac-s:#f8efff;--dec-s:#fff3ea;--more-s:#eaf8f6;--geo-s:#ecf8ef}
+  body{background:#fff}
+  .noprint{display:none!important}
+  .card{box-shadow:none}
+  .cards{grid-template-columns:1fr 1fr}
+  .tsec{break-inside:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="ruler" aria-hidden="true"></div>
+  <div>
+    <span class="badge">מבדק מיפוי · כיתה ו׳</span>
+    <h1>מתרגלים חשבון וגאומטריה</h1>
+    <p>בוחרים נושאים ורמות מהטבלה, קובעים כמה תרגילים, ומקבלים דף תרגול חדש בכל פעם.</p>
+  </div>
+</header>
+
+<section class="noprint" id="picker">
+  <div class="step"><span class="n">1</span><h2>מה מתרגלים היום?</h2></div>
+  <div class="step" style="margin-top:-4px"><span class="hint">לוחצים על משבצת כדי לבחור אותה. לחיצה על שם הנושא בוחרת את כל הרמות שלו. הרמות מסודרות מהקלה לקשה.</span></div>
+  <div class="tblwrap"><table id="tbl"></table></div>
+  <div class="quick">
+    <button class="chip" id="allBtn">לבחור הכול</button>
+    <button class="chip" id="clearBtn">לנקות בחירה</button>
+  </div>
+
+  <div class="bar">
+    <div class="barin">
+      <span class="count" id="count">לא נבחרו משבצות</span>
+      <div class="sl">
+        <label for="qty">מספר תרגילים</label>
+        <input type="range" id="qty" min="1" max="50" value="12">
+        <output id="qtyOut" for="qty">12</output>
+      </div>
+      <button class="go" id="goBtn" disabled>הכינו לי דף תרגול ✏️</button>
+    </div>
+  </div>
+</section>
+
+<section id="out" aria-live="polite"></section>
+</div>
+
+<script>
+/* ================= helpers ================= */
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const F=x=>x.toLocaleString('en-US');
+const M=s=>`<span class="m">${s}</span>`;
+const BL='<span class="blank"></span>';
+const eq=s=>M(`${s} = ${BL}`);
+const ar=(expr,res)=>({q:eq(expr),a:M(res)});
+const fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const mx=(w,n,d)=>n===0?`${w}`:(w?`${w}`:'')+fr(n,d);
+function fa(n,d){if(n===0)return '0';const g=gcd(n,d);n/=g;d/=g;if(d===1)return `${n}`;return mx(Math.floor(n/d),n%d,d);}
+function ds(v,p){let s=String(Math.abs(v));if(p===0)return s;s=s.padStart(p+1,'0');const i=s.slice(0,-p),f=s.slice(-p).replace(/0+$/,'');return i+(f?'.'+f:'');}
+function dk(v,p){let s=String(v);if(p===0)return s;s=s.padStart(p+1,'0');return s.slice(0,-p)+'.'+s.slice(-p);}
+const cmp=(a,b)=>a<b?'&lt;':a>b?'&gt;':'=';
+const ins=t=>`<div class="ins">${t}</div>`;
+const wp=(q,a)=>({q:`<div class="wp">${q}</div>`,a});
+const CMP_INS=ins('השלימו את הסימן &lt;, &gt; או =');
+const cmpQ=(l,r,sign)=>({q:CMP_INS+M(`${l}<span class="circ"></span>${r}`),a:M(`${l} ${sign} ${r}`)});
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const UNITS='המידות בס״מ';
+
+/* ---------- SVG: shapes ---------- */
+function shapeSVG(o){
+  const pts=[];o.polys.forEach(p=>pts.push(...p.pts));(o.dash||[]).forEach(l=>pts.push([l[0],l[1]],[l[2],l[3]]));
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);
+  const W=(mxx-mnx)||1,H=(mxy-mny)||1,s=Math.min(200/W,130/H),pad=32;
+  const X=x=>(pad+(x-mnx)*s).toFixed(1),Y=y=>(pad+(y-mny)*s).toFixed(1);
+  const vw=Math.round(W*s+2*pad),vh=Math.round(H*s+2*pad);
+  let h=`<svg class="shape" viewBox="0 0 ${vw} ${vh}" width="${vw}" style="max-width:100%" role="img" aria-label="שרטוט">`;
+  o.polys.forEach(p=>{h+=`<polygon class="${p.cls||'shp'}" points="${p.pts.map(q=>X(q[0])+','+Y(q[1])).join(' ')}"/>`});
+  (o.dash||[]).forEach(l=>{h+=`<line class="dsh" x1="${X(l[0])}" y1="${Y(l[1])}" x2="${X(l[2])}" y2="${Y(l[3])}"/>`});
+  (o.labels||[]).forEach(l=>{h+=`<text class="lbl" x="${(+X(l.x)+(l.dx||0)).toFixed(1)}" y="${(+Y(l.y)+(l.dy||0)).toFixed(1)}">${l.t}</text>`});
+  return h+'</svg>';
+}
+/* ---------- SVG: number line ---------- */
+function nlSVG(nInt,labels,ai){
+  const x0=44,x1=556,y=50,dx=(x1-x0)/nInt;
+  const hasF=Object.values(labels).some(v=>Array.isArray(v));
+  let s=`<svg class="nl" viewBox="0 0 600 ${hasF?112:90}" role="img" aria-label="ישר מספרים">`;
+  s+=`<line class="ax" x1="${x0-22}" y1="${y}" x2="${x1+22}" y2="${y}"/><path class="axh" d="M${x1+30} ${y} l-11 -6 v12z M${x0-30} ${y} l11 -6 v12z"/>`;
+  for(let i=0;i<=nInt;i++){
+    const x=(x0+i*dx).toFixed(1),L=labels[i]!==undefined;
+    s+=`<line class="tk" x1="${x}" y1="${y-(L?12:8)}" x2="${x}" y2="${y+(L?12:8)}"/>`;
+    if(L){const v=labels[i];
+      if(Array.isArray(v))s+=`<text class="nlt" x="${x}" y="${y+31}">${v[0]}</text><line class="tk" x1="${x-9}" y1="${y+37}" x2="${+x+9}" y2="${y+37}" style="stroke-width:2"/><text class="nlt" x="${x}" y="${y+55}">${v[1]}</text>`;
+      else s+=`<text class="nlt" x="${x}" y="${y+34}">${v}</text>`;}
+  }
+  const xa=(x0+ai*dx).toFixed(1);
+  s+=`<path class="arr" d="M${xa} ${y-15} l-9 -13 h6 v-17 h6 v17 h6z"/>`;
+  return s+'</svg>';
+}
+
+/* ================= generators ================= */
+function fop(w1,n1,d1,w2,n2,d2,op){
+  const L=lcm(d1,d2),v1=(w1*d1+n1)*(L/d1),v2=(w2*d2+n2)*(L/d2);
+  return ar(`${mx(w1,n1,d1)} ${op==='+'?'+':'−'} ${mx(w2,n2,d2)}`,fa(op==='+'?v1+v2:v1-v2,L));
+}
+function fracPair(d1,d2,needSub){ // returns ordered numerators so that first >= second when subtracting
+  let n1,n2;do{n1=R(1,d1-1);n2=R(1,d2-1)}while(n1*d2===n2*d1);
+  if(needSub&&n1*d2<n2*d1)return [n2,d2,n1,d1];
+  return [n1,d1,n2,d2];
+}
+function meanSet(n,m,spread,min,max){
+  for(let t=0;t<300;t++){const a=[];let s=0;for(let i=0;i<n-1;i++){const v=R(Math.max(min,m-spread),Math.min(max,m+spread));a.push(v);s+=v}
+    const last=n*m-s;if(last>=min&&last<=max&&Math.abs(last-m)<=spread*1.6){a.push(last);return shuffle(a)}}
+  return Array(n).fill(m);
+}
+
+const QUADS={
+  'ריבוע':[[0,0],[4,0],[4,4],[0,4]],
+  'מלבן':[[0,0],[6.4,0],[6.4,3.4],[0,3.4]],
+  'מעוין':[[0,2.2],[3.2,0],[6.4,2.2],[3.2,4.4]],
+  'מקבילית':[[1.8,0],[6.6,0],[4.8,3.2],[0,3.2]],
+  'טרפז':[[1.2,0],[4.6,0],[6.8,3.2],[0,3.2]],
+  'טרפז שווה־שוקיים':[[1.6,0],[4.8,0],[6.4,3.2],[0,3.2]],
+  'טרפז ישר־זווית':[[0,0],[3.6,0],[6.2,3.2],[0,3.2]],
+  'דלתון':[[2.4,0],[4.8,1.8],[2.4,5.2],[0,1.8]]
+};
+const QDESC=[
+  ['מרובע שבו שני זוגות של צלעות נגדיות מקבילות.','מקבילית'],
+  ['מקבילית שבה כל הזוויות ישרות.','מלבן'],
+  ['מקבילית שבה כל הצלעות שוות.','מעוין'],
+  ['מלבן שבו כל הצלעות שוות.','ריבוע'],
+  ['מעוין שבו כל הזוויות ישרות.','ריבוע'],
+  ['מרובע שבו יש זוג אחד בלבד של צלעות מקבילות.','טרפז'],
+  ['טרפז שבו השוקיים שוות זו לזו.','טרפז שווה־שוקיים'],
+  ['טרפז שבו שוק אחת מאונכת לבסיסים.','טרפז ישר־זווית'],
+  ['מרובע שבו שני זוגות של צלעות סמוכות שוות.','דלתון'],
+  ['מרובע שבו האלכסונים שווים, חוצים זה את זה ומאונכים זה לזה.','ריבוע'],
+  ['מקבילית שבה האלכסונים שווים זה לזה.','מלבן'],
+  ['מקבילית שבה האלכסונים מאונכים זה לזה.','מעוין']
+];
+const QTF=[
+  ['כל ריבוע הוא מלבן.',1],['כל מלבן הוא ריבוע.',0],['כל ריבוע הוא מעוין.',1],['כל מעוין הוא ריבוע.',0],
+  ['כל מלבן הוא מקבילית.',1],['כל מקבילית היא מלבן.',0],['כל מעוין הוא מקבילית.',1],['כל טרפז הוא מקבילית.',0],
+  ['בכל מלבן האלכסונים שווים זה לזה.',1],['בכל מעוין האלכסונים שווים זה לזה.',0],['בכל מעוין האלכסונים מאונכים זה לזה.',1],
+  ['במקבילית הזוויות הנגדיות שוות זו לזו.',1],['במקבילית האלכסונים חוצים זה את זה.',1],['במקבילית כל הזוויות ישרות.',0],
+  ['במלבן כל הצלעות שוות.',0],['סכום הזוויות בכל מרובע הוא 360°.',1],['בטרפז שווה־שוקיים זוויות הבסיס שוות זו לזו.',1],
+  ['בדלתון יש שני זוגות של צלעות סמוכות שוות.',1],['בכל מלבן האלכסונים מאונכים זה לזה.',0],['במעוין כל הצלעות שוות.',1]
+];
+
+const TOPICS=[
+/* ---------- natural numbers ---------- */
+{g:'nat',icon:'➕',name:'חיבור',levels:[
+  ['דו־ספרתי',()=>{let a,b;do{a=R(15,89);b=R(15,89)}while(a%10+b%10<10);return ar(`${a} + ${b}`,F(a+b))}],
+  ['תלת־ספרתי',()=>{const a=R(105,989),b=R(105,989);return ar(`${a} + ${b}`,F(a+b))}],
+  ['ארבע ספרות',()=>{const a=R(1000,9999),b=R(150,9999);return ar(`${F(a)} + ${F(b)}`,F(a+b))}],
+  ['מספרים גדולים',()=>{const a=R(10000,999999),b=R(1000,99999);return ar(`${F(a)} + ${F(b)}`,F(a+b))}],
+  ['שלושה מחוברים',()=>{const a=R(100,9999),b=R(100,9999),c=R(10,999);return ar(`${F(a)} + ${F(b)} + ${F(c)}`,F(a+b+c))}]
+]},
+{g:'nat',icon:'➖',name:'חיסור',levels:[
+  ['דו־ספרתי עם פריטה',()=>{let a,b;do{a=R(30,99);b=R(11,a-5)}while(b%10<=a%10);return ar(`${a} − ${b}`,F(a-b))}],
+  ['תלת־ספרתי',()=>{const a=R(300,999),b=R(101,a-40);return ar(`${a} − ${b}`,F(a-b))}],
+  ['פריטה דרך אפס',()=>{const forms=[()=>R(2,9)*100,()=>R(2,9)*100+R(1,9),()=>R(2,9)*1000,()=>R(2,9)*1000+R(1,9),()=>R(1,9)*1000+R(1,9)*10];
+    let a,b;do{a=P(forms)();b=R(Math.floor(a/5),a-1)}while(b%10<=a%10);return ar(`${F(a)} − ${F(b)}`,F(a-b))}],
+  ['מספרים גדולים',()=>{const a=R(20000,999999),b=R(1000,a-1000);return ar(`${F(a)} − ${F(b)}`,F(a-b))}]
+]},
+{g:'nat',icon:'✖️',name:'כפל',levels:[
+  ['לוח הכפל',()=>{const a=R(2,10),b=R(2,10);return ar(`${a} × ${b}`,a*b)}],
+  ['כפולות של 10 ו־100',()=>{const t=R(0,3);let a,b;
+    if(t===0){a=R(2,9)*10;b=R(2,9)}else if(t===1){a=R(2,9)*10;b=R(2,9)*10}else if(t===2){a=R(2,9)*100;b=R(2,9)}else{a=R(12,99);b=P([10,100,1000])}
+    return ar(`${F(a)} × ${F(b)}`,F(a*b))}],
+  ['דו־ספרתי × חד־ספרתי',()=>{const a=R(12,99),b=R(3,9);return ar(`${a} × ${b}`,F(a*b))}],
+  ['תלת־ספרתי × חד־ספרתי',()=>{const a=R(102,999),b=R(3,9);return ar(`${a} × ${b}`,F(a*b))}],
+  ['דו־ספרתי × דו־ספרתי',()=>{const a=R(12,99),b=R(12,99);return ar(`${a} × ${b}`,F(a*b))}],
+  ['תלת־ספרתי × דו־ספרתי',()=>{const a=R(102,999),b=R(12,99);return ar(`${a} × ${b}`,F(a*b))}]
+]},
+{g:'nat',icon:'➗',name:'חילוק',levels:[
+  ['לוח הכפל',()=>{const b=R(2,10),q=R(2,10);return ar(`${b*q} : ${b}`,q)}],
+  ['חילוק ב־10, 100, 1000',()=>{const d=P([10,100,1000]),q=R(3,999);return ar(`${F(q*d)} : ${F(d)}`,F(q))}],
+  ['חילוק בחד־ספרתי',()=>{const b=R(2,9),q=R(12,150);return ar(`${F(b*q)} : ${b}`,q)}],
+  ['חילוק עם שארית',()=>{const b=R(3,9),q=R(10,120),r=R(1,b-1);return {q:eq(`${b*q+r} : ${b}`),a:M(q)+' ושארית '+M(r)}}],
+  ['חילוק בדו־ספרתי',()=>{const b=R(11,25),q=R(3,40);return ar(`${b*q} : ${b}`,q)}]
+]},
+{g:'nat',icon:'🧩',name:'סדר פעולות',levels:[
+  ['כפל/חילוק עם חיבור/חיסור',()=>{const t=R(0,3);
+    if(t===0){const a=R(2,50),b=R(2,9),c=R(2,9);return ar(`${a} + ${b} × ${c}`,a+b*c)}
+    if(t===1){const b=R(2,9),c=R(2,9),a=R(b*c+1,b*c+40);return ar(`${a} − ${b} × ${c}`,a-b*c)}
+    if(t===2){const c=R(2,9),b=c*R(2,9),a=R(2,40);return ar(`${a} + ${b} : ${c}`,a+b/c)}
+    const a=R(2,9),b=R(2,9),c=R(1,a*b-1);return ar(`${a} × ${b} − ${c}`,a*b-c)}],
+  ['עם סוגריים',()=>{const t=R(0,3);
+    if(t===0){const a=R(2,20),b=R(2,20),c=R(2,9);return ar(`(${a} + ${b}) × ${c}`,(a+b)*c)}
+    if(t===1){const b=R(2,30),a=R(b+1,b+12),c=R(2,9);return ar(`${c} × (${a} − ${b})`,c*(a-b))}
+    if(t===2){const c=R(2,9),s=c*R(2,12),a=R(1,s-1);return ar(`(${a} + ${s-a}) : ${c}`,s/c)}
+    const b=R(5,40),c=R(5,40),a=R(b+c+1,b+c+60);return ar(`${a} − (${b} + ${c})`,a-b-c)}],
+  ['תרגילים משולבים',()=>{const t=R(0,3);
+    if(t===0){const a=R(2,9),b=R(2,9),c=R(2,9),d=R(2,9);return ar(`${a} × ${b} + ${c} × ${d}`,a*b+c*d)}
+    if(t===1){const a=R(3,9),b=R(3,9),d=R(2,9);let k=R(2,9);if(k>=a*b)k=a*b-1;return ar(`${a} × ${b} − ${d*k} : ${d}`,a*b-k)}
+    if(t===2){const a=R(2,15),b=R(2,15),c=R(2,6),d=R(1,(a+b)*c-1);return ar(`(${a} + ${b}) × ${c} − ${d}`,(a+b)*c-d)}
+    const b=R(2,20),m=R(2,9),a=b+m,k=R(2,9),c=R(1,30);return ar(`${m*k} : (${a} − ${b}) + ${c}`,k+c)}]
+]},
+/* ---------- fractions ---------- */
+{g:'frac',icon:'🍕',name:'חיבור וחיסור שברים',levels:[
+  ['מכנה שווה',()=>{const d=R(3,12),op=P(['+','-']);const [n1,,n2]=fracPair(d,d,op==='-');return fop(0,n1,d,0,n2,d,op)}],
+  ['מכנה אחד כפולה של השני',()=>{const d1=R(2,6),d2=d1*R(2,3),op=P(['+','-']);let p=fracPair(d1,d2,op==='-');if(op==='+'&&R(0,1))p=[p[2],p[3],p[0],p[1]];return fop(0,p[0],p[1],0,p[2],p[3],op)}],
+  ['מכנים שונים',()=>{let d1,d2;do{d1=R(2,9);d2=R(2,9)}while(d1===d2||d1%d2===0||d2%d1===0);const op=P(['+','-']);const p=fracPair(d1,d2,op==='-');return fop(0,p[0],p[1],0,p[2],p[3],op)}],
+  ['מספרים מעורבים',()=>{const op=P(['+','-']);
+    for(;;){const d1=R(2,8),d2=R(0,1)?d1:d1*R(2,3);const n1=R(1,d1-1),n2=R(1,d2-1);
+      if(op==='+'){if(n1*d2+n2*d1<d1*d2)return fop(R(1,6),n1,d1,R(1,5),n2,d2,'+')}
+      else if(n1*d2>n2*d1){const w2=R(1,5);return fop(w2+R(1,4),n1,d1,w2,n2,d2,'-')}}}],
+  ['מעורבים עם המרה ופריטה',()=>{const op=P(['+','-']);
+    if(op==='-'&&R(0,3)===0){const d=R(3,9),w=R(2,7);return fop(w,0,d,R(1,w-1),R(1,d-1),d,'-')}
+    for(;;){const d1=R(2,8),d2=R(0,1)?d1:d1*R(2,3);const n1=R(1,d1-1),n2=R(1,d2-1);
+      if(op==='+'){if(n1*d2+n2*d1>d1*d2)return fop(R(1,6),n1,d1,R(1,5),n2,d2,'+')}
+      else if(n1*d2<n2*d1){const w2=R(1,5);return fop(w2+R(1,4),n1,d1,w2,n2,d2,'-')}}}]
+]},
+{g:'frac',icon:'🔁',name:'מעבר בין שבר לעשרוני',levels:[
+  ['מכנה 10 ו־100',()=>{const d=P([10,100]);let n=d===10?R(1,9):R(1,99);if(d===100&&n%10===0)n+=1;const w=R(0,1)?0:R(1,12);
+    return {q:ins('כתבו כמספר עשרוני')+eq(mx(w,n,d)),a:M(ds(w*d+n,d===10?1:2))}}],
+  ['מכנה 1000',()=>{const n=R(1,999),w=R(0,1)?0:R(1,9);return {q:ins('כתבו כמספר עשרוני')+eq(mx(w,n,1000)),a:M(ds(w*1000+n,3))}}],
+  ['הרחבה למכנה 10 או 100',()=>{const d=P([2,4,5,20,25,50,8]);let n;do{n=R(1,d-1)}while(gcd(n,d)!==1);const w=R(0,2)?0:R(1,9);const D=d===8?1000:100;
+    return {q:ins('כתבו כמספר עשרוני')+eq(mx(w,n,d)),a:M(`${mx(w,n,d)} = ${mx(w,n*D/d,D)} = ${ds(w*1000+n*1000/d,3)}`)}}],
+  ['מעשרוני לשבר מצומצם',()=>{const d=P([2,4,5,10,20,25,50,100,8]);let n;do{n=R(1,d-1)}while(gcd(n,d)!==1);const w=R(0,1)?0:R(1,9);
+    return {q:ins('כתבו כשבר מצומצם או כמספר מעורב')+eq(ds(w*1000+n*1000/d,3)),a:M(fa(w*d+n,d))}}]
+]},
+{g:'frac',icon:'⚖️',name:'השוואת שברים',levels:[
+  ['מכנים שווים',()=>{const d=R(3,12);let a,b;do{a=R(1,d-1);b=R(1,d-1)}while(a===b);return cmpQ(fr(a,d),fr(b,d),cmp(a,b))}],
+  ['מונים שווים',()=>{const n=R(1,5);let a,b;do{a=R(n+1,12);b=R(n+1,12)}while(a===b);return cmpQ(fr(n,a),fr(n,b),cmp(b,a))}],
+  ['מכנה אחד כפולה של השני',()=>{const d1=R(2,6),k=R(2,3),d2=d1*k,n1=R(1,d1-1);let n2=P([n1*k,n1*k-1,n1*k+1]);n2=Math.min(d2-1,Math.max(1,n2));
+    return R(0,1)?cmpQ(fr(n1,d1),fr(n2,d2),cmp(n1*d2,n2*d1)):cmpQ(fr(n2,d2),fr(n1,d1),cmp(n2*d1,n1*d2))}],
+  ['מכנים שונים',()=>{let d1,d2;do{d1=R(3,12);d2=R(3,12)}while(d1===d2||d1%d2===0||d2%d1===0);const n1=R(1,d1-1),n2=R(1,d2-1);return cmpQ(fr(n1,d1),fr(n2,d2),cmp(n1*d2,n2*d1))}],
+  ['מספר מעורב מול שבר מדומה',()=>{const w=R(1,4),d=R(2,8),n=R(1,d-1),d2=P([d,d*2]);let n2=(w*d+n)*(d2/d)+P([-1,0,1]);if(n2<=d2)n2=d2+1;
+    const v1=(w*d+n)*d2,v2=n2*d;return R(0,1)?cmpQ(mx(w,n,d),fr(n2,d2),cmp(v1,v2)):cmpQ(fr(n2,d2),mx(w,n,d),cmp(v2,v1))}]
+]},
+/* ---------- decimals ---------- */
+{g:'dec',icon:'🔢',name:'חיבור וחיסור עשרוניים',levels:[
+  ['ספרה אחת אחרי הנקודה',()=>{let a,b;do{a=R(11,99);b=R(11,99)}while(a===b||a%10===0||b%10===0);const op=P(['+','−']);if(op==='−'&&a<b)[a,b]=[b,a];
+    return ar(`${dk(a,1)} ${op} ${dk(b,1)}`,ds(op==='+'?a+b:a-b,1))}],
+  ['שתי ספרות אחרי הנקודה',()=>{let a,b;do{a=R(101,2999);b=R(101,1999)}while(a===b||a%10===0||b%10===0);const op=P(['+','−']);if(op==='−'&&a<b)[a,b]=[b,a];
+    return ar(`${dk(a,2)} ${op} ${dk(b,2)}`,ds(op==='+'?a+b:a-b,2))}],
+  ['מספר ספרות שונה',()=>{const [p1,p2]=P([[1,2],[2,1],[0,2],[2,0],[1,3],[3,1],[0,1],[2,3]]);
+    const mk=p=>{let v;do{v=R(10**p,40*10**p)}while(p>0&&v%10===0);return v};let a=mk(p1),b=mk(p2);const p=Math.max(p1,p2);
+    let A=a*10**(p-p1),B=b*10**(p-p2),sa=dk(a,p1),sb=dk(b,p2);const op=P(['+','−']);
+    if(op==='−'&&A<B){[A,B]=[B,A];[sa,sb]=[sb,sa]}if(A===B)return ar(`${sa} + ${sb}`,ds(A+B,p));
+    return ar(`${sa} ${op} ${sb}`,ds(op==='+'?A+B:A-B,p))}],
+  ['חיסור ממספר שלם ועם אפסים',()=>{let a,sa;if(R(0,1)){const w=R(2,20);a=w*100;sa=String(w)}else{let t;do{t=R(21,199)}while(t%10===0);a=t*10;sa=dk(t,1)}
+    let b;do{b=R(101,a-1)}while(b%10===0);return ar(`${sa} − ${dk(b,2)}`,ds(a-b,2))}]
+]},
+{g:'dec',icon:'📏',name:'השוואת עשרוניים',levels:[
+  ['אותו מספר ספרות',()=>{const p=P([1,2]),w=R(0,9),top=10**p-1;let a,b;do{a=R(1,top);b=R(1,top)}while(a===b);
+    const w2=R(0,3)?w:w+1;return cmpQ(dk(w*10**p+a,p),dk(w2*10**p+b,p),cmp(w*10**p+a,w2*10**p+b))}],
+  ['מספר ספרות שונה',()=>{const w=R(0,9),p1=R(1,2),p2=p1+1;const a=R(1,10**p1-1)+(p1===2&&R(0,1)?0:0);let aa=a;if(p1===2&&aa%10===0)aa+=1;
+    let b;if(R(0,5)===0)b=aa*10;else{do{b=R(1,10**p2-1)}while(b%10===0)}
+    const A=w*10**p2+aa*10,B=w*10**p2+b,sa=dk(w*10**p1+aa,p1),sb=dk(w*10**p2+b,p2);
+    return R(0,1)?cmpQ(sa,sb,cmp(A,B)):cmpQ(sb,sa,cmp(B,A))}],
+  ['סידור מהקטן לגדול',()=>{const w=R(0,5),f=R(1,8);let c=[f*100,f*100+R(1,9)*10,f*100+R(1,9),f*10+R(0,9)*0,(f+1)*100,f*100+R(1,9)*10+R(1,9),R(1,9)];
+    c=[...new Set(c)];shuffle(c);const pick=c.slice(0,4);const s=v=>ds(w*1000+v,3);
+    return {q:ins('סדרו את המספרים מהקטן לגדול')+M(pick.map(s).join(' ,   ')),a:M([...pick].sort((x,y)=>x-y).map(s).join(' &lt; '))}}],
+  ['שבר מול מספר עשרוני',()=>{const [n,d]=P([[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,8],[3,8],[7,10],[3,10],[9,20],[7,20],[3,25]]);
+    const f=n*1000/d;let v;do{v=f+P([-100,-50,-25,-5,0,0,5,25,50,100])}while(v<=0||v>=1000);
+    return R(0,1)?cmpQ(fr(n,d),ds(v,3),cmp(f,v)):cmpQ(ds(v,3),fr(n,d),cmp(v,f))}]
+]},
+/* ---------- more ---------- */
+{g:'more',icon:'📖',name:'בעיות מילוליות',levels:[
+  ['שלב אחד',()=>P([
+    ()=>{const a=R(22,36),b=R(2,6);return wp(`בכיתה יש ${a} תלמידים. כל תלמיד הביא ${b} מחברות. כמה מחברות הביאו כולם?`,`${a*b} מחברות`)},
+    ()=>{const a=R(45,180),b=R(45,180);return wp(`נועה קראה ${a} עמודים ביום ראשון ו־${b} עמודים ביום שני. כמה עמודים קראה בסך הכול?`,`${a+b} עמודים`)},
+    ()=>{const a=R(300,900),b=R(85,a-50);return wp(`בחנות היו ${a} כדורים. נמכרו ${b} כדורים. כמה כדורים נשארו?`,`${a-b} כדורים`)},
+    ()=>{const b=R(3,9),q=R(6,15);return wp(`${b*q} מדבקות חולקו שווה בשווה בין ${b} ילדים. כמה מדבקות קיבל כל ילד?`,`${q} מדבקות`)},
+    ()=>{const p=R(24,48),k=R(3,7);return wp(`כרטיס להצגה עולה ${p} ₪. כמה עולים ${k} כרטיסים?`,`${p*k} ₪`)}
+  ])()],
+  ['שני שלבים',()=>P([
+    ()=>{const n=R(3,8),p=R(4,12),c=n*p,bill=c<50?50:c<100?100:200;return wp(`דני קנה ${n} מחברות במחיר ${p} ₪ כל אחת, ושילם בשטר של ${bill} ₪. כמה עודף קיבל?`,`${bill-c} ₪`)},
+    ()=>{const s=R(6,12),b=R(25,45),x=R(20,s*b-30);return wp(`בספרייה ${s} מדפים, ובכל מדף ${b} ספרים. השאילו ${x} ספרים. כמה ספרים נשארו על המדפים?`,`${s*b-x} ספרים`)},
+    ()=>{const a=R(15,40),w=R(4,9),g=R(50,a*w-10);return wp(`מאיה חסכה ${a} ₪ בכל שבוע במשך ${w} שבועות, ואז קנתה משחק ב־${g} ₪. כמה כסף נשאר לה?`,`${a*w-g} ₪`)},
+    ()=>{const c=P([40,45,50,55]);let t;do{t=R(90,260)}while(t%c===0);return wp(`לטיול נרשמו ${t} תלמידים. בכל אוטובוס יש ${c} מקומות. כמה אוטובוסים צריך להזמין לפחות?`,`${Math.ceil(t/c)} אוטובוסים`)},
+    ()=>{const a=R(120,400),b=R(2,4);return wp(`לאורי יש ${a} גולות. לאחיו יש פי ${b} גולות ממנו. כמה גולות יש לשניהם יחד?`,`${a+a*b} גולות`)}
+  ])()],
+  ['רב־שלביות',()=>P([
+    ()=>{let a,b,c,d,g,tot;do{a=R(3,8);b=P([6,10,12]);c=R(2,6);d=P([8,10,12]);tot=a*b+c*d;const gs=[3,4,5,6,8].filter(x=>tot%x===0);g=gs.length?P(gs):0}while(!g);
+      return wp(`לכיתה קנו ${a} חבילות עפרונות, ובכל חבילה ${b} עפרונות, וגם ${c} חבילות טושים, ובכל חבילה ${d} טושים. את כל הכלים חילקו שווה בשווה ל־${g} קבוצות. כמה כלים קיבלה כל קבוצה?`,`${tot/g} כלים`)},
+    ()=>{const n1=R(2,5),p1=R(8,20),n2=R(2,6),p2=R(3,9),c=n1*p1+n2*p2,bill=c<100?100:200;
+      return wp(`יואב קנה ${n1} מחברות ב־${p1} ₪ כל אחת ו־${n2} עטים ב־${p2} ₪ כל אחד. הוא שילם בשטר של ${bill} ₪. כמה עודף קיבל?`,`${bill-c} ₪`)},
+    ()=>{const a=R(180,400),b=R(20,80),c=R(15,70),d=R(30,90);return wp(`ברכבת היו ${a} נוסעים. בתחנה הראשונה ירדו ${b} נוסעים ועלו ${c}. בתחנה השנייה ירדו ${d} נוסעים. כמה נוסעים נשארו ברכבת?`,`${a-b+c-d} נוסעים`)},
+    ()=>{const r=R(12,25),s=R(15,30),x=R(5,20),o=R(50,Math.floor(r*s/2));return wp(`באולם ${r} שורות, ובכל שורה ${s} כיסאות. ${x} כיסאות שבורים, ועל ${o} כיסאות כבר יושבים אנשים. כמה אנשים נוספים יכולים לשבת באולם?`,`${r*s-x-o} אנשים`)},
+    ()=>{const p=R(6,12),q=R(4,9),a=R(2,5),b=R(2,4),bill=100;return wp(`קילוגרם תפוחים עולה ${p} ₪ וקילוגרם בננות עולה ${q} ₪. אמא קנתה ${a} ק״ג תפוחים ו־${b} ק״ג בננות ושילמה בשטר של ${bill} ₪. כמה עודף קיבלה?`,`${bill-a*p-b*q} ₪`)}
+  ])()],
+  ['עם שברים ועשרוניים',()=>P([
+    ()=>{let d1,d2;do{d1=R(2,6);d2=R(2,8)}while(d1===d2);const n1=R(1,d1-1),n2=R(1,d2-1),L=lcm(d1,d2);
+      return wp(`תמר שתתה ${fr(n1,d1)} ליטר מיץ בבוקר ו־${fr(n2,d2)} ליטר בצהריים. כמה ליטר שתתה בסך הכול?`,M(fa(n1*L/d1+n2*L/d2,L))+' ליטר')},
+    ()=>{const L=R(40,95);let x;do{x=R(105,L*10-50)}while(x%10===0);return wp(`חבל באורך ${dk(L,1)} מטר נחתך לשני חלקים. אורך חלק אחד ${dk(x,2)} מטר. מה אורך החלק השני?`,M(ds(L*10-x,2))+' מטר')},
+    ()=>{let p,q;do{p=R(45,129);q=R(25,89)}while(p%10===0||q%10===0);return wp(`מחברת עולה ${dk(p,1)} ₪ ועט עולה ${dk(q,1)} ₪. כמה עולות 2 מחברות ועט אחד?`,M(ds(2*p+q,1))+' ₪')},
+    ()=>{const b=P([3,4,5,6]),a=R(1,b-1),n=b*R(5,8);return wp(`בכיתה ${n} תלמידים. ${fr(a,b)} מהתלמידים הם בנים. כמה בנות יש בכיתה?`,`${n-n*a/b} בנות`)},
+    ()=>{const w=R(2,6),d=P([2,3,4,5,8]),n=R(1,d-1);return wp(`בכד היו ${w} ליטר מים. מזגו ממנו ${fr(n,d)} ליטר. כמה ליטר נשארו בכד?`,M(fa(w*d-n,d))+' ליטר')}
+  ])()]
+]},
+{g:'more',icon:'↔️',name:'ישר המספרים',levels:[
+  ['שלמים, קפיצות קטנות',()=>{const st=P([1,2,5,10]),s0=R(0,20)*st,n=R(8,10),k=R(3,n);
+    return {q:ins('איזה מספר מסמן החץ?')+nlSVG(n,{0:F(s0),1:F(s0+st)},k),a:M(F(s0+k*st))}}],
+  ['שלמים, מוצאים את הקפיצה',()=>{const st=P([25,50,100,250,500,1000]),s0=R(0,20)*st,n=P([4,5,8,10]),k=R(1,n-1);
+    return {q:ins('איזה מספר מסמן החץ? (קודם מצאו את גודל הקפיצה)')+nlSVG(n,{0:F(s0),[n]:F(s0+n*st)},k),a:`קפיצה של ${M(F(st))}, החץ מסמן ${M(F(s0+k*st))}`}}],
+  ['שברים',()=>{const d=P([2,3,4,5,6,8,10]),two=d<=5,n=two?2*d:d;let k;do{k=R(1,n-1)}while(k%d===0);const lab={0:'0',[d]:'1'};if(two)lab[2*d]='2';
+    const s=fr(k,d),f=fa(k,d);return {q:ins('איזה שבר מסמן החץ?')+nlSVG(n,lab,k),a:M(f===s?s:`${s} = ${f}`)}}],
+  ['עשרוניים',()=>{if(R(0,1)){const w=R(0,9),k=R(1,9);return {q:ins('איזה מספר עשרוני מסמן החץ?')+nlSVG(10,{0:String(w),10:String(w+1)},k),a:M(ds(w*10+k,1))}}
+    const t=R(1,99),k=R(1,9);return {q:ins('איזה מספר עשרוני מסמן החץ?')+nlSVG(10,{0:ds(t,1),10:ds(t+1,1)},k),a:M(ds(t*10+k,2))}}],
+  ['האמצע בין שני מספרים',()=>{const t=R(0,2),Q=(a,b)=>`<div class="wp">איזה מספר נמצא בדיוק באמצע בין ${M(a)} לבין ${M(b)}?</div>`;
+    if(t===0){const a=R(10,90)*10,b=a+2*R(3,60)*5;return {q:Q(F(a),F(b)),a:M(F((a+b)/2))}}
+    if(t===1){const a=R(10,99);return {q:Q(ds(a,1),ds(a+1,1)),a:M(ds(a*10+5,2))}}
+    let d1,d2,n1,n2;do{d1=R(2,6);d2=R(2,8);n1=R(1,d1-1);n2=R(1,d2-1)}while(n1*d2>=n2*d1);const L=lcm(d1,d2);
+    return {q:Q(fr(n1,d1),fr(n2,d2)),a:M(fa(n1*L/d1+n2*L/d2,2*L))}}]
+]},
+{g:'more',icon:'📊',name:'חישוב ממוצע',levels:[
+  ['2–3 מספרים',()=>{const n=P([2,3]),a=meanSet(n,R(4,20),6,1,40);return {q:ins('מה הממוצע של המספרים?')+M(a.join(' ,  ')),a:M(a.reduce((x,y)=>x+y)/n)}}],
+  ['4–6 מספרים',()=>{const n=R(4,6),a=meanSet(n,R(20,90),18,1,200);return {q:ins('מה הממוצע של המספרים?')+M(a.join(' ,  ')),a:M(a.reduce((x,y)=>x+y)/n)}}],
+  ['ממוצע שאינו שלם',()=>{const n=P([2,4,5]);let a,s;do{a=Array.from({length:n},()=>R(5,60));s=a.reduce((x,y)=>x+y)}while(s%n===0);
+    return {q:ins('מה הממוצע של המספרים?')+M(a.join(' ,  ')),a:M(ds(s*100/n,2))}}],
+  ['בעיות מילוליות',()=>{const t=R(0,2);
+    if(t===0){const n=R(4,5),a=meanSet(n,R(75,92),10,55,100);return wp(`הציונים של רוני ב־${n} מבחנים היו: ${M(a.join(', '))}. מה ממוצע הציונים שלו?`,`${a.reduce((x,y)=>x+y)/n}`)}
+    if(t===1){const n=R(5,7),a=meanSet(n,R(18,30),5,10,40);return wp(`הטמפרטורות בצהריים במשך ${n} ימים היו (במעלות): ${M(a.join(', '))}. מה הטמפרטורה הממוצעת?`,`${a.reduce((x,y)=>x+y)/n} מעלות`)}
+    const n=R(4,6),a=meanSet(n,R(50,85),15,30,120);return wp(`קבוצת כדורסל קלעה ב־${n} משחקים: ${M(a.join(', '))} נקודות. כמה נקודות קלעה הקבוצה בממוצע במשחק?`,`${a.reduce((x,y)=>x+y)/n} נקודות`)}],
+  ['מציאת מספר חסר',()=>{if(R(0,1)){const n=R(3,5),m=R(10,60);let a,miss;do{a=Array.from({length:n-1},()=>R(Math.max(2,m-15),m+15));miss=n*m-a.reduce((x,y)=>x+y)}while(miss<=0);
+      return wp(`הממוצע של ${n} מספרים הוא ${m}. ${n-1} מהמספרים הם: ${M(a.join(', '))}. מה המספר החסר?`,M(miss))}
+    let k,m1,m2,need;do{k=R(3,4);m1=R(72,88);m2=m1+R(1,4);need=(k+1)*m2-k*m1}while(need>100);
+    return wp(`הממוצע של דנה ב־${k} מבחנים הוא ${m1}. איזה ציון היא צריכה לקבל במבחן הבא כדי שהממוצע של כל ${k+1} המבחנים יהיה ${m2}?`,M(need))}]
+]},
+/* ---------- geometry ---------- */
+{g:'geo',icon:'⬛',name:'היקף ושטח',levels:[
+  ['ריבוע ומלבן',()=>{if(R(0,2)===0){const s=R(3,15);return {q:ins(`חשבו את ההיקף ואת השטח של הריבוע (${UNITS})`)+shapeSVG({polys:[{pts:[[0,0],[s,0],[s,s],[0,s]]}],labels:[{x:s/2,y:s,t:s,dy:16}]}),a:`היקף: ${4*s} ס״מ, שטח: ${s*s} סמ״ר`}}
+    let w,h;do{w=R(3,16);h=R(2,12)}while(w===h);return {q:ins(`חשבו את ההיקף ואת השטח של המלבן (${UNITS})`)+shapeSVG({polys:[{pts:[[0,0],[w,0],[w,h],[0,h]]}],labels:[{x:w/2,y:h,t:w,dy:16},{x:0,y:h/2,t:h,dx:-16}]}),a:`היקף: ${2*(w+h)} ס״מ, שטח: ${w*h} סמ״ר`}}],
+  ['מציאת צלע חסרה',()=>{const t=R(0,3),a=R(3,12),b=R(3,15),s=R(3,15);
+    if(t===0)return wp(`שטח מלבן הוא ${a*b} סמ״ר, ואורך צלע אחת שלו ${a} ס״מ. מה אורך הצלע השנייה? מה היקף המלבן?`,`צלע: ${b} ס״מ, היקף: ${2*(a+b)} ס״מ`);
+    if(t===1)return wp(`היקף ריבוע הוא ${4*s} ס״מ. מה אורך הצלע שלו? מה שטחו?`,`צלע: ${s} ס״מ, שטח: ${s*s} סמ״ר`);
+    if(t===2)return wp(`שטח ריבוע הוא ${s*s} סמ״ר. מה אורך הצלע שלו? מה היקפו?`,`צלע: ${s} ס״מ, היקף: ${4*s} ס״מ`);
+    return wp(`היקף מלבן הוא ${2*(a+b)} ס״מ, ואורך צלע אחת שלו ${a} ס״מ. מה אורך הצלע השנייה? מה שטח המלבן?`,`צלע: ${b} ס״מ, שטח: ${a*b} סמ״ר`)}],
+  ['משולש',()=>{const t=R(0,2);
+    if(t===0){let b,h;do{b=R(5,14);h=R(3,10)}while((b*h)%2);const ax=R(1,b-1);
+      return {q:ins(`חשבו את שטח המשולש. הקו המקווקו הוא הגובה (${UNITS})`)+shapeSVG({polys:[{pts:[[0,h],[b,h],[ax,0]]}],dash:[[ax,0,ax,h]],labels:[{x:b/2,y:h,t:b,dy:16},{x:ax,y:h*0.6,t:h,dx:13}]}),a:`שטח: ${b*h/2} סמ״ר`}}
+    if(t===1){const [x,y,z]=P([[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,6,10]]);
+      return {q:ins(`חשבו את ההיקף ואת השטח של המשולש ישר־הזווית (${UNITS})`)+shapeSVG({polys:[{pts:[[0,0],[0,x],[y,x]]}],labels:[{x:0,y:x/2,t:x,dx:-16},{x:y/2,y:x,t:y,dy:16},{x:y/2,y:x/2,t:z,dx:14,dy:-12}]}),a:`היקף: ${x+y+z} ס״מ, שטח: ${x*y/2} סמ״ר`}}
+    let b,h;do{b=R(4,10);h=R(3,9)}while((b*h)%2);const e=R(2,4);
+    return {q:ins(`חשבו את שטח המשולש. הקו המקווקו הוא הגובה (${UNITS})`)+shapeSVG({polys:[{pts:[[0,h],[b,h],[b+e,0]]}],dash:[[b+e,0,b+e,h],[b,h,b+e,h]],labels:[{x:b/2,y:h,t:b,dy:16},{x:b+e,y:h/2,t:h,dx:14}]}),a:`שטח: ${b*h/2} סמ״ר`}}],
+  ['מקבילית',()=>{const h=R(3,9),s=R(h+1,h+5),b=R(6,14),o=Math.sqrt(s*s-h*h);
+    return {q:ins(`חשבו את ההיקף ואת השטח של המקבילית. הקו המקווקו הוא הגובה (${UNITS})`)+shapeSVG({polys:[{pts:[[o,0],[o+b,0],[b,h],[0,h]]}],dash:[[o,0,o,h]],labels:[{x:b/2,y:h,t:b,dy:16},{x:o/2,y:h/2,t:s,dx:-16},{x:o,y:h/2,t:h,dx:13}]}),a:`היקף: ${2*(b+s)} ס״מ, שטח: ${b*h} סמ״ר`}}],
+  ['בעיות הפוכות',()=>{const t=R(0,3);
+    if(t===0){let b,h;do{b=R(4,14);h=R(3,12)}while((b*h)%2);return wp(`שטח משולש הוא ${b*h/2} סמ״ר ואורך הבסיס שלו ${b} ס״מ. מה אורך הגובה לבסיס?`,`${h} ס״מ`)}
+    if(t===1){const b=R(4,15),h=R(3,10);return wp(`שטח מקבילית הוא ${b*h} סמ״ר והגובה שלה ${h} ס״מ. מה אורך הבסיס?`,`${b} ס״מ`)}
+    if(t===2){let a,b;do{a=R(3,15);b=R(3,15)}while(a===b||(a+b)%2);const s=(a+b)/2;return wp(`היקף ריבוע שווה להיקף של מלבן שאורכי צלעותיו ${a} ס״מ ו־${b} ס״מ. מה שטח הריבוע?`,`צלע הריבוע ${s} ס״מ, שטח: ${s*s} סמ״ר`)}
+    let s,x;do{s=R(4,12);x=P([2,3,4,6,8,9])}while((s*s)%x||x===s);const y=s*s/x;return wp(`שטח מלבן שווה לשטח ריבוע שאורך צלעו ${s} ס״מ. אורך צלע אחת של המלבן ${x} ס״מ. מה היקף המלבן?`,`הצלע השנייה ${y} ס״מ, היקף: ${2*(x+y)} ס״מ`)}]
+]},
+{g:'geo',icon:'🏠',name:'צורות מורכבות',levels:[
+  ['צורת L',()=>{const W=R(8,14),H=R(6,12),w=R(2,W-3),h=R(2,H-3);
+    return {q:ins(`חשבו את ההיקף ואת השטח של הצורה (${UNITS})`)+shapeSVG({polys:[{pts:[[0,0],[W-w,0],[W-w,h],[W,h],[W,H],[0,H]]}],labels:[{x:W/2,y:H,t:W,dy:16},{x:0,y:H/2,t:H,dx:-16},{x:(W-w)/2,y:0,t:W-w,dy:-14},{x:W,y:(h+H)/2,t:H-h,dx:16}]}),a:`היקף: ${2*(W+H)} ס״מ, שטח: ${W*H-w*h} סמ״ר`}}],
+  ['מלבן עם חור',()=>{const W=R(10,16),H=R(7,12),w=R(3,W-4),h=R(2,H-4),ix=R(1,W-w-1),iy=R(1,H-h-1);
+    return {q:ins(`במלבן הגדול נגזר חור בצורת מלבן. מה השטח של החלק הצבוע? (${UNITS})`)+shapeSVG({polys:[{pts:[[0,0],[W,0],[W,H],[0,H]]},{pts:[[ix,iy],[ix+w,iy],[ix+w,iy+h],[ix,iy+h]],cls:'hole'}],labels:[{x:W/2,y:H,t:W,dy:16},{x:0,y:H/2,t:H,dx:-16},{x:ix+w/2,y:iy,t:w,dy:13},{x:ix+w,y:iy+h/2,t:h,dx:-13}]}),a:`${W*H} − ${w*h} = ${W*H-w*h} סמ״ר`}}],
+  ['בית (מלבן ומשולש)',()=>{const [hf,t,s]=P([[3,4,5],[4,3,5],[6,8,10],[8,6,10],[5,12,13],[12,5,13]]),W=2*hf,H=R(4,12);
+    return {q:ins(`חשבו את ההיקף ואת השטח של הבית. הקו המקווקו הוא גובה המשולש (${UNITS})`)+shapeSVG({polys:[{pts:[[0,t],[hf,0],[W,t],[W,t+H],[0,t+H]]}],dash:[[hf,0,hf,t]],labels:[{x:W/2,y:t+H,t:W,dy:16},{x:0,y:t+H/2,t:H,dx:-16},{x:hf/2,y:t/2,t:s,dx:-14,dy:-8},{x:hf,y:t*0.6,t:t,dx:12}]}),a:`היקף: ${W+2*H+2*s} ס״מ, שטח: ${W*H} + ${hf*t} = ${W*H+hf*t} סמ״ר`}}],
+  ['צורת U',()=>{let W,w;do{W=R(10,16);w=R(2,W-6)}while((W-w)%2);const H=R(7,12),h=R(2,H-3),a=(W-w)/2;
+    return {q:ins(`חשבו את ההיקף ואת השטח של הצורה (${UNITS})`)+shapeSVG({polys:[{pts:[[0,0],[a,0],[a,h],[a+w,h],[a+w,0],[W,0],[W,H],[0,H]]}],labels:[{x:W/2,y:H,t:W,dy:16},{x:0,y:H/2,t:H,dx:-16},{x:a+w/2,y:h,t:w,dy:15},{x:a,y:h/2,t:h,dx:13}]}),a:`היקף: ${2*W+2*H+2*h} ס״מ, שטח: ${W*H-w*h} סמ״ר`}}]
+]},
+{g:'geo',icon:'🔷',name:'משפחת המרובעים',levels:[
+  ['זיהוי מרובע',()=>{const k=P(Object.keys(QUADS));return {q:ins('איזה מרובע מצויר כאן? תנו את השם המדויק ביותר.')+shapeSVG({polys:[{pts:QUADS[k]}]}),a:k}}],
+  ['מי אני? (תיאור)',()=>{const [d,a]=P(QDESC);return wp(`מי אני? ${d}`,a)}],
+  ['נכון או לא נכון',()=>{const [s,v]=P(QTF);return {q:ins('נכון או לא נכון?')+`<div class="wp">${s}</div>`,a:v?'נכון ✔':'לא נכון ✘'}}],
+  ['זוויות במרובעים',()=>{const t=R(0,3);
+    if(t===0){let a;do{a=R(9,26)*5}while(a===90);const sh=P(['מקבילית','מעוין']);return wp(`ב${sh} זווית אחת היא ${a}°. מה גודלן של שלוש הזוויות האחרות?`,`${a}°, ${180-a}°, ${180-a}°`)}
+    if(t===1){let a,b,c,d;do{a=R(60,130);b=R(60,130);c=R(40,120);d=360-a-b-c}while(d<40||d>170);return wp(`במרובע שלוש זוויות הן ${a}°, ${b}° ו־${c}°. מה גודל הזווית הרביעית?`,`${d}°`)}
+    if(t===2){const a=R(10,32)*5;return wp(`בטרפז, אחת הזוויות שליד הבסיס הגדול היא ${a}°. מה גודל הזווית הסמוכה לה על אותה שוק?`,`${180-a}°`)}
+    const a=R(9,17)*5;return wp(`בטרפז שווה־שוקיים זווית אחת ליד הבסיס הגדול היא ${a}°. מה גודלן של שלוש הזוויות האחרות?`,`${a}°, ${180-a}°, ${180-a}°`)}]
+]}
+];
+const GROUPS={nat:'מספרים טבעיים',frac:'שברים',dec:'מספרים עשרוניים',more:'נושאים נוספים',geo:'גאומטריה'};
+</script>
+
+<script>
+/* ================= UI ================= */
+(function(){
+const tbl=document.getElementById('tbl'),qty=document.getElementById('qty'),qtyOut=document.getElementById('qtyOut'),
+      go=document.getElementById('goBtn'),count=document.getElementById('count'),out=document.getElementById('out');
+let sel=new Set(),showAns=false,last=null;
+const KEY='mapping-drills-v1';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){sel=new Set((s.sel||[]).filter(k=>{const [t,l]=k.split('-').map(Number);return TOPICS[t]&&TOPICS[t].levels[l]}));if(s.n)qty.value=s.n}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({sel:[...sel],n:+qty.value}))}catch(e){}};
+
+function build(){
+  const maxL=Math.max(...TOPICS.map(t=>t.levels.length));
+  let h='<thead><tr><th class="corner">נושא</th>';
+  for(let i=0;i<maxL;i++){let bars='';for(let j=0;j<maxL;j++)bars+=`<i class="${j<=i?'f':''}"></i>`;h+=`<th>רמה ${i+1}<div class="bars" aria-hidden="true">${bars}</div></th>`}
+  h+='</tr></thead><tbody>';let g=null;
+  TOPICS.forEach((t,ti)=>{
+    if(t.g!==g){g=t.g;h+=`<tr class="grp g-${g}"><td colspan="${maxL+1}"><span>${GROUPS[g]}</span></td></tr>`}
+    h+=`<tr class="g-${t.g}"><th class="topic"><button class="tbtn" data-t="${ti}" title="בחירת כל הרמות"><span class="ic">${t.icon}</span>${t.name}</button></th>`;
+    for(let i=0;i<maxL;i++){const lv=t.levels[i];
+      h+=lv?`<td class="c"><button class="cell" data-k="${ti}-${i}" aria-pressed="false"><span class="lv">${i+1}</span><span>${lv[0]}</span></button></td>`:'<td></td>'}
+    h+='</tr>'});
+  tbl.innerHTML=h+'</tbody>';refresh();
+}
+function refresh(){
+  tbl.querySelectorAll('.cell').forEach(c=>{const on=sel.has(c.dataset.k);c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});
+  const n=sel.size;count.textContent=n?`נבחרו ${n} משבצות`:'לא נבחרו משבצות';go.disabled=!n;qtyOut.textContent=qty.value;save();
+}
+tbl.addEventListener('click',e=>{
+  const c=e.target.closest('.cell');if(c){const k=c.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);refresh();return}
+  const t=e.target.closest('.tbtn');if(t){const ti=+t.dataset.t,keys=TOPICS[ti].levels.map((_,i)=>`${ti}-${i}`);const all=keys.every(k=>sel.has(k));keys.forEach(k=>all?sel.delete(k):sel.add(k));refresh()}
+});
+document.getElementById('allBtn').onclick=()=>{TOPICS.forEach((t,ti)=>t.levels.forEach((_,i)=>sel.add(`${ti}-${i}`)));refresh()};
+document.getElementById('clearBtn').onclick=()=>{sel.clear();refresh()};
+qty.addEventListener('input',refresh);
+
+function generate(){
+  const keys=[...sel].map(k=>k.split('-').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  if(!keys.length)return;
+  const N=+qty.value,cnt=new Map(keys.map(k=>[k.join('-'),0])),order=shuffle(keys.map(k=>k.join('-')));
+  for(let i=0;i<N;i++){const k=order[i%order.length];cnt.set(k,cnt.get(k)+1)}
+  const bytopic=[];let num=0;
+  keys.forEach(([t,l])=>{const c=cnt.get(`${t}-${l}`);if(!c)return;const seen=new Set();
+    let sec=bytopic.find(s=>s.t===t);if(!sec){sec={t,items:[]};bytopic.push(sec)}
+    for(let i=0;i<c;i++){let d,tries=0;do{d=TOPICS[t].levels[l][1]();tries++}while(seen.has(d.q)&&tries<40);seen.add(d.q);sec.items.push({l,d})}});
+  last={bytopic};render();
+}
+function render(){
+  if(!last)return;let num=0;
+  let h=`<div class="sheethead"><h2>דף התרגול שלי ✏️</h2><div class="tools noprint">
+    <button class="tool" id="newBtn">תרגילים חדשים 🔄</button>
+    <button class="tool" id="ansBtn" aria-pressed="${showAns}">${showAns?'הסתרת תשובות':'הצגת תשובות'} 👀</button>
+    <button class="tool" id="prtBtn">הדפסה 🖨️</button></div></div>
+    <div class="namebar"><div>שם:<span></span></div><div>תאריך:<span></span></div></div>`;
+  last.bytopic.forEach(sec=>{const T=TOPICS[sec.t];
+    h+=`<section class="tsec g-${T.g}"><h3><span>${T.icon}</span>${T.name}</h3><div class="cards">`;
+    sec.items.forEach(({l,d})=>{num++;h+=`<article class="card"><div class="num">${num}</div><div class="tag">רמה ${l+1}: ${T.levels[l][0]}</div><div class="qq">${d.q}</div><div class="ans">תשובה: ${d.a}</div></article>`});
+    h+='</div></section>'});
+  out.innerHTML=h;
+  document.getElementById('newBtn').onclick=()=>generate();
+  document.getElementById('ansBtn').onclick=()=>{showAns=!showAns;document.body.classList.toggle('show',showAns);render()};
+  document.getElementById('prtBtn').onclick=()=>window.print();
+}
+go.addEventListener('click',()=>{generate();out.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
+build();
+})();
+</script>
+</body>
+</html>

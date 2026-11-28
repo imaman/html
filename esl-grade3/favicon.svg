@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#fff"/>
+  <!-- A calico leg reaching up from the bottom (same fur, patch and outline colors as the cat in The Cat Says),
+       showing the underside of its paw with soft pink beans. The fur shapes are drawn twice, stroked then filled,
+       so only the outer contour of their union keeps an outline. -->
+  <defs>
+    <g id="fur">
+      <rect x="21" y="40" width="22" height="30"/>
+      <ellipse cx="32" cy="32" rx="19" ry="16"/>
+      <circle cx="16" cy="22" r="8"/>
+      <circle cx="26" cy="13" r="8"/>
+      <circle cx="38" cy="13" r="8"/>
+      <circle cx="48" cy="22" r="8"/>
+    </g>
+  </defs>
+  <use href="#fur" fill="#b98a5e" stroke="#b98a5e" stroke-width="5"/>
+  <use href="#fur" fill="#fffaf3"/>
+  <ellipse cx="36" cy="50.5" rx="4.5" ry="3.2" fill="#7a4a2a"/>
+  <path d="M21 70V56C24 54 26 55 28 56.5C32 59 36 54 43 56V70Z" fill="#f5a54a"/>
+  <g fill="#ffc2cf">
+    <path d="M32 25C27 25 25 29 22 32.5C19 36 20 42 25.5 42C28.5 42 30 40.6 32 40.6S35.5 42 38.5 42C44 42 45 36 42 32.5C39 29 37 25 32 25Z"/>
+    <ellipse cx="16.5" cy="22.5" rx="3.6" ry="4.4"/>
+    <ellipse cx="26" cy="13.5" rx="4" ry="4.8"/>
+    <ellipse cx="38" cy="13.5" rx="4" ry="4.8"/>
+    <ellipse cx="47.5" cy="22.5" rx="3.6" ry="4.4"/>
+  </g>
+</svg>

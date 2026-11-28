@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>חימום למבחן במתמטיקה</title>
+  <meta name="description" content="תרגיל חימום אחד מכל נושא במבחן המתמטיקה של כיתה ו׳ – חשבון וגיאומטריה.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fff8ec;
+      --surface: #ffffff;
+      --ink: #2b2340;
+      --muted: #6b6480;
+      --line: #eadfcb;
+      --accent: #ff7a59;
+      --accent-dark: #d85a3b;
+      --accent-ink: #ffffff;
+      --ok: #2fb36d;
+      --ok-soft: #dcf5e7;
+      --bad: #e5484d;
+      --bad-soft: #fde4e4;
+      --warn: #f2a518;
+      --warn-soft: #fff1d1;
+      --hint-bg: #fff7d6;
+      --shape: #d9ecff;
+      --shape-2: #ffe1d6;
+      --grid: #e4ecf5;
+      --shadow: 0 3px 0 var(--line);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #1d1a2b;
+        --surface: #2a2640;
+        --ink: #f3eefe;
+        --muted: #b4abc9;
+        --line: #3b3555;
+        --ok-soft: #1f3d2f;
+        --bad-soft: #4a2229;
+        --warn-soft: #463717;
+        --hint-bg: #3d3620;
+        --shape: #2b4462;
+        --shape-2: #5a3428;
+        --grid: #34304b;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #1d1a2b;
+      --surface: #2a2640;
+      --ink: #f3eefe;
+      --muted: #b4abc9;
+      --line: #3b3555;
+      --ok-soft: #1f3d2f;
+      --bad-soft: #4a2229;
+      --warn-soft: #463717;
+      --hint-bg: #3d3620;
+      --shape: #2b4462;
+      --shape-2: #5a3428;
+      --grid: #34304b;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Rubik", "Arial Hebrew", system-ui, sans-serif;
+      font-size: 19px;
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; }
+
+    /* ---------- header ---------- */
+    header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 16px 0 8px;
+    }
+    header h1 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.15; }
+    header h1 small { display: block; font-size: 15px; font-weight: 500; color: var(--muted); }
+    .spacer { flex: 1; }
+    .pill {
+      border: 2px solid var(--line); background: var(--surface); border-radius: 999px;
+      padding: 6px 14px; font-weight: 700; font-size: 17px; white-space: nowrap;
+    }
+    .stars-pill.bump { animation: bump .5s; }
+    @keyframes bump { 40% { transform: scale(1.25); } }
+
+    /* ---------- progress dots ---------- */
+    .dots { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 16px; justify-content: center; }
+    .dot {
+      width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--line);
+      background: var(--surface); font-size: 19px; display: grid; place-items: center;
+      padding: 0; transition: transform .15s;
+    }
+    .dot.cur { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 3px 0 var(--accent-dark); }
+    .dot.s-done { background: var(--ok-soft); border-color: var(--ok); }
+    .dot.s-retry { background: var(--warn-soft); border-color: var(--warn); }
+    .dot.s-revealed { background: var(--bad-soft); border-color: var(--bad); }
+
+    /* ---------- cards ---------- */
+    .card {
+      background: var(--surface); border-radius: 22px; box-shadow: var(--shadow);
+      padding: 20px; border-top: 8px solid var(--c, var(--accent));
+    }
+    .card.shake { animation: shake .4s; }
+    @keyframes shake {
+      20% { transform: translateX(-8px); } 40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); } 80% { transform: translateX(5px); }
+    }
+
+    .topic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      border-radius: 999px; padding: 4px 12px; font-size: 15px; font-weight: 700;
+      background: var(--c); color: #fff;
+    }
+    .chip.ghost { background: transparent; color: var(--muted); border: 2px solid var(--line); }
+    .qnum { color: var(--muted); font-size: 15px; font-weight: 600; margin-inline-start: auto; }
+
+    .mascot { display: flex; align-items: flex-end; gap: 10px; margin: 4px 0 14px; }
+    .mascot .face { font-size: 44px; line-height: 1; }
+    .bubble {
+      position: relative; background: var(--bg); border: 2px solid var(--line);
+      border-radius: 16px; padding: 8px 14px; font-size: 17px; font-weight: 500;
+    }
+
+    .prompt { font-size: 21px; font-weight: 500; margin: 0 0 14px; }
+    .prompt b { font-weight: 700; }
+    .expr {
+      direction: ltr; text-align: center; font-size: 34px; font-weight: 700;
+      margin: 10px 0 18px; letter-spacing: .5px; display: flex; justify-content: center;
+      align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .m { white-space: nowrap; display: inline-flex; align-items: center; }
+
+    /* stacked fraction */
+    .fr {
+      display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle;
+      line-height: 1.05; margin: 0 .12em; font-size: .85em;
+    }
+    .fr > span:first-child { border-bottom: 2.5px solid currentColor; padding: 0 .18em .04em; }
+    .fr > span:last-child { padding-top: .04em; }
+
+    /* answer area */
+    .answer { margin: 6px 0 4px; }
+    .ans-row { display: flex; align-items: center; justify-content: center; gap: 10px; direction: ltr; }
+    .num-in {
+      width: 170px; font-size: 30px; font-weight: 700; text-align: center; padding: 8px 10px;
+      border: 3px solid var(--line); border-radius: 16px; background: var(--bg); direction: ltr;
+      outline: none;
+    }
+    .num-in:focus { border-color: var(--accent); }
+    .num-in.small { width: 74px; font-size: 26px; padding: 4px 6px; }
+    .num-in:disabled { opacity: 1; border-color: var(--ok); background: var(--ok-soft); }
+    .unit { font-size: 20px; font-weight: 600; color: var(--muted); }
+    .fr-in { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+    .fr-in .bar { width: 84px; height: 4px; border-radius: 2px; background: var(--ink); }
+    .fr-note { text-align: center; font-size: 15px; color: var(--muted); margin-top: 6px; }
+
+    .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .opts.wide { grid-template-columns: 1fr; }
+    .opt {
+      border: 3px solid var(--line); background: var(--bg); border-radius: 16px;
+      padding: 12px 14px; font-size: 21px; font-weight: 600; text-align: center;
+      transition: transform .1s;
+    }
+    .opts.wide .opt { text-align: start; font-size: 19px; }
+    .opt:active { transform: scale(.97); }
+    .opt.sel { border-color: var(--accent); background: var(--surface); box-shadow: 0 3px 0 var(--accent-dark); }
+    .opt.good { border-color: var(--ok); background: var(--ok-soft); box-shadow: none; }
+    .opt.nope { border-color: var(--bad); background: var(--bad-soft); box-shadow: none; opacity: .75; }
+    .opt:disabled { cursor: default; }
+    .opt.ltr { direction: ltr; }
+
+    .slot {
+      display: inline-grid; place-items: center; width: 56px; height: 56px;
+      border: 3px dashed var(--muted); border-radius: 14px; color: var(--accent);
+    }
+    .slot.filled { border-style: solid; border-color: var(--accent); }
+    .slot.good { border-color: var(--ok); color: var(--ok); }
+    .cmp-btns { display: flex; justify-content: center; gap: 12px; direction: ltr; }
+    .cmp-btns .opt { width: 76px; font-size: 32px; padding: 6px 0; }
+
+    /* matching */
+    .match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; max-width: 420px; margin: 0 auto; }
+    .match .col { display: flex; flex-direction: column; gap: 10px; }
+    .match .opt { font-size: 24px; padding: 8px; direction: ltr; min-height: 64px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .match .opt[data-pair] { border-color: var(--pc); background: color-mix(in srgb, var(--pc) 18%, var(--bg)); box-shadow: none; }
+    .match .opt.locked { cursor: default; }
+    .match .opt.locked::after { content: "✓"; position: absolute; top: 2px; right: 8px; font-size: 15px; color: var(--ok); }
+    .col-h { text-align: center; font-size: 15px; color: var(--muted); font-weight: 600; }
+
+    /* svg figures */
+    figure { margin: 0 0 14px; text-align: center; }
+    figure svg { width: 100%; max-width: 460px; height: auto; display: inline-block; }
+    .numline svg { max-width: 620px; }
+    svg text { font-family: "Rubik", system-ui, sans-serif; fill: var(--ink); font-weight: 600; }
+    .shp { fill: var(--shape); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+    .shp-cut { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; }
+    .hgt { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 7 6; }
+    .ra { fill: none; stroke: var(--accent); stroke-width: 2; }
+    .lbl { font-size: 22px; }
+    .lbl.acc { fill: var(--accent); }
+    .nl-line { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+    .tick line { stroke: var(--ink); stroke-width: 3; }
+    .tick .hit { fill: transparent; cursor: pointer; }
+    .tick:hover .hit { fill: var(--grid); }
+    .tick .pin { display: none; }
+    .tick.sel .pin { display: inline; }
+    .tick .pin path { fill: var(--accent); }
+    .tick.good .pin path { fill: var(--ok); }
+    .tick.bad .pin path { fill: var(--bad); }
+    .tick .vlabel { display: none; font-size: 18px; }
+    .tick.show .vlabel { display: inline; }
+
+    /* actions + feedback */
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
+    .btn {
+      border: none; border-radius: 16px; padding: 12px 22px; font-size: 20px; font-weight: 700;
+      background: var(--accent); color: var(--accent-ink); box-shadow: 0 4px 0 var(--accent-dark);
+      transition: transform .1s;
+    }
+    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-dark); }
+    .btn.go { background: var(--ok); box-shadow: 0 4px 0 #23864f; }
+    .btn.soft {
+      background: var(--surface); color: var(--ink); border: 2px solid var(--line);
+      box-shadow: 0 3px 0 var(--line); font-size: 17px; padding: 9px 16px;
+    }
+    .btn.pulse { animation: pulse 1.2s infinite; }
+    @keyframes pulse { 50% { transform: scale(1.06); } }
+
+    .feedback {
+      margin-top: 14px; border-radius: 14px; padding: 10px 14px; font-weight: 600; font-size: 18px;
+      text-align: center;
+    }
+    .feedback.ok { background: var(--ok-soft); color: var(--ink); }
+    .feedback.bad { background: var(--bad-soft); }
+    .feedback.info { background: var(--bg); color: var(--muted); }
+
+    .box { margin-top: 12px; border-radius: 14px; padding: 12px 14px; font-size: 18px; }
+    .box h3 { margin: 0 0 4px; font-size: 16px; }
+    .hint-box { background: var(--hint-bg); }
+    .sol-box { background: var(--bg); border: 2px dashed var(--line); }
+    .sol-box .steps { direction: ltr; text-align: center; font-weight: 600; font-size: 19px; margin-top: 4px; }
+
+    .nav { display: flex; justify-content: space-between; margin-top: 16px; }
+    .link-btn { background: none; border: none; color: var(--muted); font-weight: 600; font-size: 17px; padding: 8px; }
+    .link-btn:disabled { visibility: hidden; }
+
+    /* start + end */
+    .hero { text-align: center; padding: 26px 20px; }
+    .hero .big { font-size: 72px; line-height: 1; margin-bottom: 6px; }
+    .hero h2 { margin: 0 0 6px; font-size: 30px; font-weight: 800; }
+    .hero p { margin: 0 auto 14px; max-width: 480px; color: var(--muted); }
+    .map { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin: 18px 0; text-align: start; }
+    .map h4 { grid-column: 1 / -1; margin: 8px 0 0; font-size: 17px; }
+    .map .item {
+      display: flex; align-items: center; gap: 8px; background: var(--bg); border-radius: 12px;
+      padding: 7px 10px; font-size: 16px; font-weight: 500; border-inline-start: 5px solid var(--c);
+    }
+    .map .item .e { font-size: 20px; }
+    .map .item .st { margin-inline-start: auto; font-size: 14px; white-space: nowrap; }
+    .score { font-size: 44px; font-weight: 800; margin: 4px 0; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: 15px; color: var(--muted); }
+
+    /* confetti */
+    .confetti { position: fixed; top: 35%; left: 50%; pointer-events: none; font-size: 24px; z-index: 50; }
+
+    @media (max-width: 520px) {
+      body { font-size: 17px; }
+      header h1 { font-size: 20px; }
+      .card { padding: 16px 14px; }
+      .prompt { font-size: 19px; }
+      .expr { font-size: 28px; }
+      .dot { width: 34px; height: 34px; font-size: 16px; border-radius: 10px; }
+      .dots { gap: 5px; }
+      .match { gap: 10px 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <h1>חימום למבחן במתמטיקה 🧮<small>כיתה ו׳ · תרגיל אחד מכל נושא</small></h1>
+      <span class="spacer"></span>
+      <button class="pill" id="soundBtn" aria-label="צליל">🔊</button>
+      <span class="pill stars-pill" id="starsPill">⭐ 0</span>
+    </header>
+
+    <!-- start -->
+    <section id="start" class="card hero">
+      <div class="big">🦉</div>
+      <h2>היי! בואו נתחמם 🔥</h2>
+      <p>12 תרגילים קטנים – אחד מכל נושא שיהיה במבחן. אין לחץ: אפשר לבקש רמז, לנסות שוב, ואפילו לראות פתרון.</p>
+      <div class="legend"><span>⭐⭐⭐ בניסיון ראשון</span><span>⭐⭐ בניסיון שני</span><span>⭐ אחר כך</span></div>
+      <div class="map" id="startMap"></div>
+      <button class="btn" id="startBtn">יאללה, מתחילים! 🚀</button>
+    </section>
+
+    <!-- quiz -->
+    <section id="quiz" hidden>
+      <div class="dots" id="dots"></div>
+      <div class="card" id="qcard">
+        <div class="topic-row">
+          <span class="chip" id="qChip"></span>
+          <span class="chip ghost" id="qSection"></span>
+          <span class="qnum" id="qNum"></span>
+        </div>
+        <div class="mascot"><span class="face" id="face">🦉</span><span class="bubble" id="bubble"></span></div>
+        <div id="qBody"></div>
+        <div class="feedback" id="feedback" hidden></div>
+        <div class="box hint-box" id="hintBox" hidden><h3>💡 רמז</h3><div id="hintText"></div></div>
+        <div class="box sol-box" id="solBox" hidden><h3>🧠 איך פותרים?</h3><div id="solText"></div></div>
+        <div class="actions">
+          <button class="btn" id="checkBtn">בדיקה ✔️</button>
+          <button class="btn go" id="nextBtn" hidden>הבא ←</button>
+          <button class="btn soft" id="hintBtn">💡 רמז</button>
+          <button class="btn soft" id="revealBtn" hidden>👀 הראו לי את הפתרון</button>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="link-btn" id="prevLink">→ הקודם</button>
+        <button class="link-btn" id="skipLink">דלגו ←</button>
+      </div>
+    </section>
+
+    <!-- end -->
+    <section id="end" class="card hero" hidden>
+      <div class="big" id="endFace">🏆</div>
+      <h2 id="endTitle">סיימתם את החימום!</h2>
+      <div class="score" id="endScore"></div>
+      <p id="endMsg"></p>
+      <div class="map" id="endMap"></div>
+      <div class="legend"><span>✅ בניסיון ראשון</span><span>🟡 אחרי כמה ניסיונות</span><span>📌 כדאי לתרגל עוד</span></div>
+      <div class="actions">
+        <button class="btn" id="againBtn">🔁 עוד סיבוב</button>
+        <button class="btn soft" id="reviewBtn">חזרה לתרגילים</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ---------- helpers ----------
+    const $ = (id) => document.getElementById(id);
+    const fr = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+    const m = (html) => `<span class="m" dir="ltr">${html}</span>`;
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const close = (a, b) => Math.abs(a - b) < 1e-9;
+    function el(tag, cls, html) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (html != null) e.innerHTML = html;
+      return e;
+    }
+    function parseNum(s) {
+      s = String(s).trim().replace(/,/g, '.').replace(/\s+/g, ' ');
+      let r;
+      if ((r = s.match(/^(\d+) (\d+)\/(\d+)$/))) return +r[1] + r[2] / r[3];
+      if ((r = s.match(/^(\d+)\/(\d+)$/))) return r[1] / r[2];
+      if (/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return parseFloat(s);
+      return NaN;
+    }
+
+    // ---------- figures ----------
+    const parallelogramSvg = `
+      <svg viewBox="0 0 460 220" role="img" aria-label="מקבילית: בסיס 9, צלע 5, גובה 4">
+        <polygon class="shp" points="40,180 310,180 400,60 130,60"/>
+        <line class="hgt" x1="130" y1="60" x2="130" y2="180"/>
+        <polyline class="ra" points="130,164 146,164 146,180"/>
+        <text class="lbl" x="175" y="210" text-anchor="middle">9 ס״מ</text>
+        <text class="lbl" x="58" y="112" text-anchor="middle">5 ס״מ</text>
+        <text class="lbl acc" x="170" y="128" text-anchor="middle">4 ס״מ</text>
+      </svg>`;
+
+    const lShapeSvg = `
+      <svg viewBox="0 0 420 280" role="img" aria-label="צורה מורכבת בצורת L">
+        <polygon class="shp" points="70,30 220,30 220,105 320,105 320,230 70,230"/>
+        <polyline class="shp-cut" points="220,30 320,30 320,105"/>
+        <text class="lbl" x="195" y="262" text-anchor="middle">10 ס״מ</text>
+        <text class="lbl" x="34" y="137" text-anchor="middle">8 ס״מ</text>
+        <text class="lbl" x="145" y="22" text-anchor="middle">6 ס״מ</text>
+        <text class="lbl" x="362" y="175" text-anchor="middle">5 ס״מ</text>
+      </svg>`;
+
+    function numlineSvg() {
+      const x = (i) => 40 + i * 67.5;
+      let ticks = '';
+      for (let i = 0; i <= 8; i++) {
+        const major = i % 4 === 0;
+        const whole = Math.floor(i / 4), q = i % 4;
+        const label = q === 0 ? `${whole}` : `${whole ? whole : ''}${q === 2 ? '½' : q === 1 ? '¼' : '¾'}`;
+        ticks += `
+          <g class="tick" data-i="${i}">
+            <rect class="hit" x="${x(i) - 26}" y="8" width="52" height="98" rx="10"/>
+            <line x1="${x(i)}" y1="${major ? 56 : 62}" x2="${x(i)}" y2="${major ? 84 : 78}"/>
+            ${major ? `<text x="${x(i)}" y="108" text-anchor="middle" font-size="24">${i / 4}</text>` : ''}
+            <g class="pin"><path d="M${x(i)} 54 l-11 -16 a13 13 0 1 1 22 0 z"/></g>
+            ${major ? '' : `<text class="vlabel" x="${x(i)}" y="104" text-anchor="middle">${label}</text>`}
+          </g>`;
+      }
+      return `<svg viewBox="0 0 620 120" role="img" aria-label="ישר המספרים מ-0 עד 2">
+        <line class="nl-line" x1="20" y1="70" x2="600" y2="70"/>${ticks}</svg>`;
+    }
+
+    // ---------- questions ----------
+    const C = { nat: '#4dabf7', frac: '#ff7a59', dec: '#20c997', more: '#b07cff', geo: '#f2a518' };
+    const QUESTIONS = [
+      {
+        section: 'חשבון', topic: 'ארבע פעולות החשבון', emoji: '🔢', color: C.nat,
+        type: 'number', answer: 93,
+        prompt: `פתרו את התרגיל. שימו לב לסדר הפעולות!<div class="expr">120 − 36 : 4 × 3 = ?</div>`,
+        traps: [[63, 'אופס – חישבתם הכול משמאל לימין. כפל וחילוק באים לפני חיסור!'],
+                [7, 'כמעט! כפל וחילוק עושים לפי הסדר, משמאל לימין: קודם 36 : 4.']],
+        hint: 'קודם כפל וחילוק (משמאל לימין), ורק אחר כך חיבור וחיסור.',
+        solution: `<div class="steps">36 : 4 = 9 &nbsp;→&nbsp; 9 × 3 = 27 &nbsp;→&nbsp; 120 − 27 = 93</div>`,
+      },
+      {
+        section: 'חשבון', topic: 'חיבור וחיסור שברים', emoji: '🍕', color: C.frac,
+        type: 'fraction', answer: [7, 12],
+        prompt: `כמה זה? (אפשר לכתוב גם מספר מעורב)<div class="expr">${fr(5, 6)} − ${fr(1, 4)} = ?</div>`,
+        traps: [[2, 'לא מחסרים מכנים! קודם מוצאים מכנה משותף.']],
+        hint: 'מחפשים מכנה משותף – מספר שגם 6 וגם 4 נכנסים בו. (רמז: הוא קטן מ־24 😉)',
+        solution: `<div class="steps">${fr(5, 6)} = ${fr(10, 12)} &nbsp;,&nbsp; ${fr(1, 4)} = ${fr(3, 12)} &nbsp;→&nbsp; ${fr(10, 12)} − ${fr(3, 12)} = ${fr(7, 12)}</div>`,
+      },
+      {
+        section: 'חשבון', topic: 'מעבר בין שבר לעשרוני', emoji: '🔄', color: C.frac,
+        type: 'match',
+        left: [['1/2', fr(1, 2)], ['3/4', fr(3, 4)], ['2/5', fr(2, 5)], ['7/10', fr(7, 10)]],
+        right: [['2/5', '0.4'], ['3/4', '0.75'], ['7/10', '0.7'], ['1/2', '0.5']],
+        prompt: `חברו כל שבר למספר העשרוני ששווה לו. הקישו על שבר ואז על המספר המתאים.`,
+        hint: `טריק: הופכים את המכנה ל־10 או ל־100. למשל ${m(`${fr(2, 5)} = ${fr(4, 10)} = 0.4`)}`,
+        solution: `<div class="steps">${fr(1, 2)} = 0.5 &nbsp;·&nbsp; ${fr(3, 4)} = ${fr(75, 100)} = 0.75 &nbsp;·&nbsp; ${fr(2, 5)} = ${fr(4, 10)} = 0.4 &nbsp;·&nbsp; ${fr(7, 10)} = 0.7</div>`,
+      },
+      {
+        section: 'חשבון', topic: 'השוואת שברים', emoji: '⚖️', color: C.frac,
+        type: 'compare', a: fr(5, 8), b: fr(3, 5), answer: '>',
+        prompt: `איזה סימן מתאים במשבצת?`,
+        traps: [['<', 'נסו להביא את שני השברים למכנה משותף ואז להשוות מונים.'],
+                ['=', 'הם קרובים מאוד – אבל לא שווים! נסו מכנה משותף.']],
+        hint: `מכנה משותף ל־8 ול־5 הוא 40. כמה זה כל שבר בארבעים?`,
+        solution: `<div class="steps">${fr(5, 8)} = ${fr(25, 40)} &nbsp;,&nbsp; ${fr(3, 5)} = ${fr(24, 40)} &nbsp;→&nbsp; ${fr(25, 40)} > ${fr(24, 40)}</div>`,
+      },
+      {
+        section: 'מספרים עשרוניים', topic: 'חיבור וחיסור עשרוניים', emoji: '🧾', color: C.dec,
+        type: 'number', answer: 5.12,
+        prompt: `פתרו:<div class="expr">7.5 − 2.38 = ?</div>`,
+        traps: [[5.88, 'שימו לב ליישור הנקודה העשרונית. כתבו 7.50 במקום 7.5.']],
+        hint: 'כותבים אחד מתחת לשני כשהנקודות מיושרות. אפשר להוסיף אפס בסוף: 7.5 = 7.50',
+        solution: `<div class="steps">7.50 − 2.38 = 5.12</div>`,
+      },
+      {
+        section: 'מספרים עשרוניים', topic: 'השוואת עשרוניים', emoji: '🏆', color: C.dec,
+        type: 'choice', ltr: true,
+        options: ['0.75', '0.789', '0.8', '0.08'], answer: 2,
+        prompt: `איזה מספר הוא <b>הכי גדול</b>?`,
+        traps: [[1, 'מלכודת! יותר ספרות לא אומר מספר גדול יותר. השוו קודם את ספרת העשיריות.'],
+                [0, 'השוו את ספרת העשיריות של כל המספרים – יש מישהו עם עשיריות גדולות יותר.']],
+        hint: 'משווים ספרה אחרי ספרה, מתחילים מהעשיריות (הספרה הראשונה אחרי הנקודה).',
+        solution: `ספרת העשיריות: ב־${m('0.8')} היא 8, ב־${m('0.789')} וב־${m('0.75')} היא 7, ב־${m('0.08')} היא 0. <div class="steps">0.800 > 0.789 > 0.750 > 0.080</div>`,
+      },
+      {
+        section: 'נושאים נוספים', topic: 'בעיות מילוליות', emoji: '📖', color: C.more,
+        type: 'number', answer: 30.3, unit: '₪',
+        prompt: `נועה קנתה <b>3 מחברות</b> ב־${m('4.50 ₪')} כל אחת, ו<b>עט אחד</b> ב־${m('6.20 ₪')}. היא שילמה בשטר של ${m('50 ₪')}.<br>כמה עודף קיבלה? 🛍️`,
+        traps: [[19.7, 'זה כמה שנועה שילמה על הכול. אבל שאלו כמה עודף היא קיבלה!'],
+                [39.3, 'שימו לב – נועה קנתה 3 מחברות, לא אחת.']],
+        hint: 'שלב 1: כמה עלו 3 המחברות? שלב 2: כמה עלה הכול ביחד? שלב 3: כמה נשאר מ־50?',
+        solution: `<div class="steps">3 × 4.50 = 13.50 → 13.50 + 6.20 = 19.70 → 50 − 19.70 = 30.30 ₪</div>`,
+      },
+      {
+        section: 'נושאים נוספים', topic: 'ישר המספרים', emoji: '📏', color: C.more,
+        type: 'numline', answer: 7,
+        prompt: `הקישו על המקום של ${m(`1${fr(3, 4)}`)} על ישר המספרים.`,
+        hint: 'ספרו כמה קפיצות יש בין 0 ל־1. כל קפיצה היא רבע.',
+        solution: `בין כל שני מספרים שלמים יש 4 קפיצות, כל אחת ${m(fr(1, 4))}. מתחילים ב־1 וקופצים עוד 3 רבעים → ${m(`1${fr(3, 4)}`)}.`,
+      },
+      {
+        section: 'נושאים נוספים', topic: 'חישוב ממוצע', emoji: '📊', color: C.more,
+        type: 'number', answer: 87,
+        prompt: `הציונים של דני ב־4 מבחנים היו:<div class="expr">85, 90, 78, 95</div>מה הציון הממוצע שלו?`,
+        traps: [[348, 'זה הסכום – יופי! עכשיו נשאר רק לחלק אותו במספר המבחנים.']],
+        hint: 'ממוצע = הסכום של כל המספרים, מחולק בכמה מספרים יש.',
+        solution: `<div class="steps">85 + 90 + 78 + 95 = 348 → 348 : 4 = 87</div>`,
+      },
+      {
+        section: 'גיאומטריה', topic: 'היקף ושטח – צורות בסיסיות', emoji: '🔷', color: C.geo,
+        type: 'number', answer: 36, unit: 'סמ״ר',
+        prompt: `<figure>${parallelogramSvg}</figure>מה <b>השטח</b> של המקבילית?`,
+        traps: [[45, 'כפלתם בצלע המשופעת (5). בשטח מקבילית כופלים בסיס ב<b>גובה</b> – הקו המקווקו!'],
+                [28, 'זה ההיקף 🙂 שאלו על השטח.'],
+                [18, 'מחלקים ב־2 רק במשולש. במקבילית – לא!']],
+        hint: 'שטח מקבילית = בסיס × גובה. הגובה הוא הקו הכתום המקווקו, לא הצלע המשופעת.',
+        solution: `<div class="steps">9 × 4 = 36</div>`,
+      },
+      {
+        section: 'גיאומטריה', topic: 'היקף ושטח – צורות מורכבות', emoji: '🧩', color: C.geo,
+        type: 'number', answer: 68, unit: 'סמ״ר',
+        prompt: `<figure>${lShapeSvg}</figure>מה <b>השטח</b> של הצורה הכחולה?`,
+        traps: [[80, 'זה השטח של המלבן הגדול כולו – שכחתם להוריד את הפינה החסרה.'],
+                [36, 'זה ההיקף 🙂 שאלו על השטח.']],
+        hint: 'אפשר לחשב מלבן גדול (10 × 8) ולהוריד את הפינה החסרה. כמה רוחב וגובה יש לפינה?',
+        solution: `מלבן גדול פחות הפינה. רוחב הפינה: ${m('10 − 6 = 4')}, גובה הפינה: ${m('8 − 5 = 3')}.<div class="steps">10 × 8 = 80 → 4 × 3 = 12 → 80 − 12 = 68</div>`,
+      },
+      {
+        section: 'גיאומטריה', topic: 'משפחת המרובעים', emoji: '🏠', color: C.geo,
+        type: 'choice', wide: true,
+        options: ['כל מלבן הוא ריבוע', 'כל ריבוע הוא מעוין', 'בטרפז יש שני זוגות של צלעות מקבילות', 'במקבילית כל הזוויות ישרות'],
+        answer: 1,
+        prompt: `איזה משפט <b>נכון</b>?`,
+        traps: [[0, 'לא כל מלבן הוא ריבוע – במלבן הצלעות לא חייבות להיות כולן שוות.'],
+                [2, 'בטרפז יש רק זוג אחד של צלעות מקבילות.'],
+                [3, 'במקבילית הזוויות לא חייבות להיות ישרות (אם כן – זה מלבן).']],
+        hint: 'הריבוע הוא "האלוף" של המשפחה – יש לו 4 צלעות שוות וגם 4 זוויות ישרות.',
+        solution: `מעוין = מרובע עם 4 צלעות שוות. לריבוע יש 4 צלעות שוות, ולכן <b>כל ריבוע הוא מעוין</b> (אבל לא כל מעוין הוא ריבוע!).`,
+      },
+    ];
+
+    // ---------- renderers ----------
+    const RENDER = {
+      number(q, ctx) {
+        const row = el('div', 'ans-row');
+        const inp = el('input', 'num-in');
+        inp.inputMode = 'decimal'; inp.autocomplete = 'off'; inp.placeholder = '?';
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') ctx.check(); });
+        row.append(inp);
+        if (q.unit) row.append(el('span', 'unit', q.unit));
+        return {
+          el: row,
+          focus: () => inp.focus({ preventScroll: true }),
+          check() {
+            if (!inp.value.trim()) return { incomplete: 'כתבו תשובה בתיבה 🙂' };
+            const v = parseNum(inp.value);
+            if (isNaN(v)) return { incomplete: 'זה לא נראה כמו מספר – נסו שוב' };
+            return { ok: close(v, q.answer), value: v };
+          },
+          lock() { inp.disabled = true; },
+          reveal() { inp.value = q.answer; inp.disabled = true; },
+        };
+      },
+
+      fraction(q, ctx) {
+        const row = el('div', 'ans-row');
+        const mk = (ph) => {
+          const i = el('input', 'num-in small'); i.inputMode = 'numeric'; i.placeholder = ph; i.autocomplete = 'off';
+          i.addEventListener('keydown', (e) => { if (e.key === 'Enter') ctx.check(); });
+          return i;
+        };
+        const whole = mk(''), num = mk('?'), den = mk('?');
+        whole.setAttribute('aria-label', 'שלמים'); num.setAttribute('aria-label', 'מונה'); den.setAttribute('aria-label', 'מכנה');
+        const f = el('div', 'fr-in'); f.append(num, el('div', 'bar'), den);
+        row.append(whole, f);
+        const wrap = el('div'); wrap.append(row, el('div', 'fr-note', 'את התיבה השמאלית (שלמים) אפשר להשאיר ריקה'));
+        const all = [whole, num, den];
+        return {
+          el: wrap,
+          focus: () => num.focus({ preventScroll: true }),
+          check() {
+            const n = parseInt(num.value, 10), d = parseInt(den.value, 10);
+            const w = whole.value.trim() ? parseInt(whole.value, 10) : 0;
+            if (isNaN(n) || isNaN(d) || isNaN(w)) return { incomplete: 'מלאו מונה ומכנה 🙂' };
+            if (d === 0) return { incomplete: 'אי אפשר מכנה 0 🙃' };
+            const v = w + n / d;
+            const ok = close(v, q.answer[0] / q.answer[1]);
+            const extra = ok && !(w === 0 && n === q.answer[0] && d === q.answer[1])
+              ? `ובצורה מצומצמת: ${fr(q.answer[0], q.answer[1])}` : '';
+            return { ok, value: v, extra };
+          },
+          lock() { all.forEach((i) => (i.disabled = true)); },
+          reveal() { whole.value = ''; num.value = q.answer[0]; den.value = q.answer[1]; this.lock(); },
+        };
+      },
+
+      choice(q) {
+        const box = el('div', 'opts' + (q.wide ? ' wide' : ''));
+        let sel = null;
+        const btns = q.options.map((t, i) => {
+          const b = el('button', 'opt' + (q.ltr ? ' ltr' : ''), t);
+          b.onclick = () => {
+            btns.forEach((x) => x.classList.remove('sel', 'nope'));
+            b.classList.add('sel'); sel = i;
+          };
+          box.append(b);
+          return b;
+        });
+        return {
+          el: box,
+          check() {
+            if (sel == null) return { incomplete: 'בחרו תשובה 🙂' };
+            const ok = sel === q.answer;
+            if (!ok) { btns[sel].classList.add('nope'); btns[sel].classList.remove('sel'); }
+            const value = sel; if (!ok) sel = null;
+            return { ok, value };
+          },
+          lock() { btns.forEach((b) => (b.disabled = true)); },
+          reveal() { btns.forEach((b) => b.classList.remove('sel', 'nope')); btns[q.answer].classList.add('good'); this.lock(); },
+        };
+      },
+
+      compare(q) {
+        const wrap = el('div');
+        const expr = el('div', 'expr');
+        const slot = el('span', 'slot');
+        expr.append(el('span', 'm', q.a), slot, el('span', 'm', q.b));
+        const btnRow = el('div', 'cmp-btns');
+        let sel = null;
+        const btns = ['<', '=', '>'].map((s) => {
+          const b = el('button', 'opt', s);
+          b.onclick = () => {
+            btns.forEach((x) => x.classList.remove('sel', 'nope'));
+            b.classList.add('sel'); sel = s; slot.textContent = s; slot.classList.add('filled');
+          };
+          btnRow.append(b);
+          return b;
+        });
+        wrap.append(expr, btnRow);
+        return {
+          el: wrap,
+          check() {
+            if (!sel) return { incomplete: 'בחרו סימן 🙂' };
+            const ok = sel === q.answer, value = sel;
+            if (!ok) {
+              const b = btns.find((x) => x.textContent === sel);
+              b.classList.remove('sel'); b.classList.add('nope');
+              sel = null; slot.textContent = ''; slot.classList.remove('filled');
+            }
+            return { ok, value };
+          },
+          lock() { btns.forEach((b) => (b.disabled = true)); },
+          reveal() {
+            slot.textContent = q.answer; slot.classList.add('filled', 'good');
+            btns.forEach((b) => { b.classList.remove('sel', 'nope'); if (b.textContent === q.answer) b.classList.add('good'); });
+            this.lock();
+          },
+        };
+      },
+
+      match(q) {
+        const PAIR_COLORS = ['#4dabf7', '#b07cff', '#ff6b9d', '#f2a518'];
+        const grid = el('div', 'match');
+        const lc = el('div', 'col'), rc = el('div', 'col');
+        lc.append(el('div', 'col-h', 'שבר')); rc.append(el('div', 'col-h', 'עשרוני'));
+        const pairs = new Map(); // leftKey -> rightKey
+        const locked = new Set();
+        let selected = null; // {side, key}
+        const L = {}, R = {};
+        const paint = () => {
+          for (const k in L) { L[k].removeAttribute('data-pair'); L[k].classList.remove('sel'); }
+          for (const k in R) { R[k].removeAttribute('data-pair'); R[k].classList.remove('sel'); }
+          let ci = 0;
+          for (const [lk, rk] of pairs) {
+            const c = locked.has(lk) ? 'var(--ok)' : PAIR_COLORS[ci++ % PAIR_COLORS.length];
+            for (const b of [L[lk], R[rk]]) { b.setAttribute('data-pair', ''); b.style.setProperty('--pc', c); }
+          }
+          if (selected) (selected.side === 'L' ? L : R)[selected.key].classList.add('sel');
+        };
+        const keyOfRight = (rk) => [...pairs].find(([, r]) => r === rk)?.[0];
+        const tap = (side, key) => {
+          const lk = side === 'L' ? key : keyOfRight(key);
+          if (lk && locked.has(lk)) return;
+          // tapping a paired item un-pairs it
+          if (side === 'L' && pairs.has(key)) { pairs.delete(key); selected = { side, key }; paint(); return; }
+          if (side === 'R' && lk) { pairs.delete(lk); selected = { side, key }; paint(); return; }
+          if (!selected || selected.side === side) { selected = (selected && selected.key === key) ? null : { side, key }; paint(); return; }
+          const l = side === 'L' ? key : selected.key, r = side === 'R' ? key : selected.key;
+          pairs.set(l, r); selected = null; paint();
+        };
+        q.left.forEach(([k, html]) => { const b = el('button', 'opt', html); b.onclick = () => tap('L', k); L[k] = b; lc.append(b); });
+        q.right.forEach(([k, html]) => { const b = el('button', 'opt', html); b.onclick = () => tap('R', k); R[k] = b; rc.append(b); });
+        grid.append(lc, rc);
+        return {
+          el: grid,
+          check() {
+            if (pairs.size < q.left.length) return { incomplete: 'חברו את כל הזוגות קודם 🙂' };
+            let wrong = 0;
+            for (const [lk, rk] of [...pairs]) {
+              if (lk === rk) locked.add(lk); else { pairs.delete(lk); wrong++; }
+            }
+            paint();
+            for (const k of locked) { L[k].classList.add('locked'); R[k].classList.add('locked'); }
+            return { ok: wrong === 0, note: wrong ? `${q.left.length - wrong} זוגות נכונים ננעלו ✓ – תקנו את ה־${wrong} שנשארו` : '' };
+          },
+          lock() { Object.values(L).concat(Object.values(R)).forEach((b) => (b.disabled = true)); },
+          reveal() {
+            pairs.clear(); q.left.forEach(([k]) => { pairs.set(k, k); locked.add(k); });
+            selected = null; paint();
+            for (const k of locked) { L[k].classList.add('locked'); R[k].classList.add('locked'); }
+            this.lock();
+          },
+        };
+      },
+
+      numline(q) {
+        const fig = el('figure', 'numline', numlineSvg());
+        const ticks = [...fig.querySelectorAll('.tick')];
+        let sel = null, done = false;
+        ticks.forEach((t) => t.addEventListener('click', () => {
+          if (done) return;
+          ticks.forEach((x) => x.classList.remove('sel', 'bad', 'show'));
+          t.classList.add('sel'); sel = +t.dataset.i;
+        }));
+        const names = ['0', '¼', '½', '¾', '1', '1¼', '1½', '1¾', '2'];
+        return {
+          el: fig,
+          check() {
+            if (sel == null) return { incomplete: 'הקישו על אחד הקווים בישר 🙂' };
+            const ok = sel === q.answer;
+            const t = ticks[sel];
+            if (!ok) { t.classList.add('bad', 'show'); }
+            return { ok, note: ok ? '' : `הנקודה שבחרתם היא ${m(names[sel])}` };
+          },
+          lock() { done = true; },
+          reveal() {
+            ticks.forEach((x) => x.classList.remove('sel', 'bad', 'show'));
+            ticks[q.answer].classList.add('sel', 'good', 'show'); this.lock();
+          },
+        };
+      },
+    };
+
+    // ---------- state ----------
+    const state = QUESTIONS.map(() => ({ wrong: 0, status: 'todo', stars: 0 }));
+    let cur = 0, ui = null, muted = false;
+
+    const PRAISE = ['מעולה! 🎉', 'וואו, אלופים! 🏅', 'בול! 🎯', 'יש! איזה כיף 🥳', 'מדויק! ✨', 'כל הכבוד! 💪'];
+    const OOPS = ['כמעט! נסו שוב 💪', 'לא נורא – עוד ניסיון!', 'אופס, לא בדיוק. נסו שוב 🙂', 'קרוב! תנו עוד צ׳אנס'];
+    const INTROS = ['את זה אתם יודעים!', 'בואו נראה…', 'תרגיל קטן ונחמד 😊', 'קדימה, לאט ובטוח', 'חשבו רגע – ואז בדיקה!'];
+    const FACES = ['🦉', '🦊', '🐼', '🐸', '🐯', '🐨'];
+
+    // ---------- sound ----------
+    let ac;
+    function tones(freqs, dur = 0.11) {
+      if (muted) return;
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        const t0 = ac.currentTime;
+        freqs.forEach((f, i) => {
+          const o = ac.createOscillator(), g = ac.createGain(), t = t0 + i * dur;
+          o.type = 'triangle'; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+        });
+      } catch (e) { /* no audio – fine */ }
+    }
+    $('soundBtn').onclick = () => { muted = !muted; $('soundBtn').textContent = muted ? '🔇' : '🔊'; };
+
+    // ---------- confetti ----------
+    function confetti() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const bits = ['🎉', '⭐', '✨', '🎈', '🌟', '💫'];
+      for (let i = 0; i < 28; i++) {
+        const s = el('span', 'confetti', pick(bits));
+        document.body.append(s);
+        const ang = Math.random() * Math.PI * 2, dist = 120 + Math.random() * 220;
+        const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 80;
+        s.animate([
+          { transform: 'translate(-50%,-50%) scale(.4)', opacity: 1 },
+          { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${Math.random() * 360}deg) scale(1)`, opacity: 1, offset: .6 },
+          { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + 140}px)) scale(.8)`, opacity: 0 },
+        ], { duration: 1300 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => s.remove();
+      }
+    }
+
+    // ---------- UI ----------
+    function totalStars() { return state.reduce((a, s) => a + s.stars, 0); }
+    function updateStars(bump) {
+      $('starsPill').textContent = `⭐ ${totalStars()}`;
+      if (bump) { $('starsPill').classList.remove('bump'); void $('starsPill').offsetWidth; $('starsPill').classList.add('bump'); }
+    }
+    function dotClass(s) {
+      if (s.status === 'revealed') return 's-revealed';
+      if (s.status === 'done') return s.wrong ? 's-retry' : 's-done';
+      return '';
+    }
+    function renderDots() {
+      const d = $('dots'); d.innerHTML = '';
+      QUESTIONS.forEach((q, i) => {
+        const b = el('button', `dot ${dotClass(state[i])} ${i === cur ? 'cur' : ''}`, q.emoji);
+        b.title = q.topic; b.setAttribute('aria-label', `${i + 1}. ${q.topic}`);
+        b.onclick = () => go(i);
+        d.append(b);
+      });
+    }
+    function feedback(kind, html) {
+      const f = $('feedback');
+      f.className = `feedback ${kind}`; f.innerHTML = html; f.hidden = false;
+    }
+    function setSolved() {
+      const s = state[cur];
+      $('checkBtn').hidden = true; $('hintBtn').hidden = true; $('revealBtn').hidden = true;
+      $('nextBtn').hidden = false;
+      $('nextBtn').textContent = allAnswered() ? 'לסיכום 🏁' : 'הבא ←';
+      $('solText').innerHTML = QUESTIONS[cur].solution; $('solBox').hidden = false;
+      $('skipLink').disabled = true;
+      if (s.status === 'done') $('hintBox').hidden = true;
+    }
+    function allAnswered() { return state.every((s) => s.status !== 'todo'); }
+
+    function go(i) {
+      cur = i;
+      const q = QUESTIONS[i], s = state[i];
+      $('qcard').style.setProperty('--c', q.color);
+      $('qChip').style.setProperty('--c', q.color);
+      $('qChip').textContent = `${q.emoji} ${q.topic}`;
+      $('qSection').textContent = q.section;
+      $('qNum').textContent = `${i + 1} / ${QUESTIONS.length}`;
+      $('face').textContent = FACES[i % FACES.length];
+      $('bubble').textContent = s.status === 'todo' ? pick(INTROS) : 'כבר פתרנו את זה – הנה התשובה 👇';
+
+      const body = $('qBody'); body.innerHTML = '';
+      body.append(el('div', 'prompt', q.prompt));
+      ui = RENDER[q.type](q, { check });
+      const ans = el('div', 'answer'); ans.append(ui.el); body.append(ans);
+
+      $('feedback').hidden = true;
+      $('hintBox').hidden = true; $('hintText').innerHTML = q.hint;
+      $('solBox').hidden = true;
+      $('checkBtn').hidden = false; $('hintBtn').hidden = false; $('hintBtn').classList.remove('pulse');
+      $('revealBtn').hidden = s.wrong < 2; $('nextBtn').hidden = true;
+      $('prevLink').disabled = i === 0;
+      $('skipLink').disabled = false;
+      $('skipLink').textContent = i === QUESTIONS.length - 1 ? 'לסיכום ←' : 'דלגו ←';
+
+      if (s.status !== 'todo') {
+        ui.reveal();
+        feedback(s.status === 'done' ? 'ok' : 'info', s.status === 'done' ? `פתרתם! ${'⭐'.repeat(s.stars)}` : 'ראיתם את הפתרון – כדאי לחזור לזה בתרגול 📌');
+        setSolved();
+      } else if (ui.focus && window.matchMedia('(hover: hover)').matches) {
+        ui.focus();
+      }
+      renderDots();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function check() {
+      const q = QUESTIONS[cur], s = state[cur];
+      if (s.status !== 'todo') return;
+      const r = ui.check();
+      if (r.incomplete) { feedback('info', r.incomplete); return; }
+      if (r.ok) {
+        s.status = 'done'; s.stars = Math.max(1, 3 - s.wrong);
+        ui.lock();
+        feedback('ok', `${pick(PRAISE)} &nbsp;${'⭐'.repeat(s.stars)}${r.extra ? `<br><small>${r.extra}</small>` : ''}`);
+        $('bubble').textContent = s.wrong ? 'ידעתי שתצליחו! 😄' : 'בניסיון ראשון! 🤩';
+        tones([523, 659, 784, 1047]); confetti(); updateStars(true);
+        setSolved(); renderDots();
+        return;
+      }
+      s.wrong++;
+      const trap = (q.traps || []).find(([v]) => (typeof v === 'number' && typeof r.value === 'number' ? close(v, r.value) : v === r.value));
+      feedback('bad', trap ? `🤔 ${trap[1]}` : `${pick(OOPS)}${r.note ? `<br><small>${r.note}</small>` : ''}`);
+      $('bubble').textContent = s.wrong >= 2 ? 'אפשר להיעזר ברמז או לראות פתרון 👇' : 'טעויות זה חלק מהלמידה!';
+      tones([330, 247], 0.14);
+      const card = $('qcard'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+      if (s.wrong === 1 && $('hintBox').hidden) $('hintBtn').classList.add('pulse');
+      if (s.wrong >= 2) $('revealBtn').hidden = false;
+    }
+
+    $('checkBtn').onclick = check;
+    $('hintBtn').onclick = () => { $('hintBox').hidden = false; $('hintBtn').classList.remove('pulse'); };
+    $('revealBtn').onclick = () => {
+      const s = state[cur];
+      s.status = 'revealed'; s.stars = 0;
+      ui.reveal();
+      feedback('info', 'הנה התשובה. קראו את ההסבר – בפעם הבאה זה שלכם! 💪');
+      $('bubble').textContent = 'לומדים גם מפתרונות 📚';
+      setSolved(); renderDots();
+    };
+    // "next": the next unanswered question (wrapping around), or the summary when none are left
+    $('nextBtn').onclick = () => {
+      const order = [...QUESTIONS.keys()].slice(cur + 1).concat([...QUESTIONS.keys()].slice(0, cur));
+      const nxt = order.find((i) => state[i].status === 'todo');
+      nxt == null ? showEnd() : go(nxt);
+    };
+    $('skipLink').onclick = () => (cur === QUESTIONS.length - 1 ? showEnd() : go(cur + 1));
+    $('prevLink').onclick = () => cur > 0 && go(cur - 1);
+
+    function topicMap(target, withStatus) {
+      const box = $(target); box.innerHTML = '';
+      let lastSection = null;
+      QUESTIONS.forEach((q, i) => {
+        const sec = q.section === 'גיאומטריה' ? 'גיאומטריה 📐' : 'חשבון ➗';
+        if (sec !== lastSection) { box.append(el('h4', '', sec)); lastSection = sec; }
+        const it = el('div', 'item', `<span class="e">${q.emoji}</span><span>${q.topic}</span>`);
+        it.style.setProperty('--c', q.color);
+        if (withStatus) {
+          const s = state[i];
+          const st = s.status === 'todo' ? '⏭️ דילגנו'
+            : s.status === 'revealed' ? '📌'
+            : (s.wrong ? '🟡 ' : '✅ ') + '⭐'.repeat(s.stars);
+          it.append(el('span', 'st', st));
+        }
+        box.append(it);
+      });
+    }
+
+    function showEnd() {
+      $('quiz').hidden = true; $('end').hidden = false;
+      const total = totalStars(), max = QUESTIONS.length * 3;
+      const ratio = total / max;
+      $('endScore').textContent = `⭐ ${total} / ${max}`;
+      $('endFace').textContent = ratio >= 0.85 ? '🏆' : ratio >= 0.6 ? '🥈' : '🌱';
+      $('endTitle').textContent = ratio >= 0.85 ? 'וואו! אתם מוכנים למבחן!' : ratio >= 0.6 ? 'עבודה יפה מאוד!' : 'סיימתם את החימום!';
+      const practice = QUESTIONS.filter((q, i) => state[i].status !== 'done' || state[i].wrong > 0).map((q) => q.topic);
+      $('endMsg').textContent = practice.length
+        ? `נושאים שכדאי לתרגל עוד קצת: ${practice.join(' · ')}`
+        : 'כל התרגילים נפתרו בניסיון ראשון. מושלם! 🤩';
+      topicMap('endMap', true);
+      if (ratio >= 0.6) { confetti(); tones([523, 659, 784, 1047, 1319], 0.12); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    $('startBtn').onclick = () => { $('start').hidden = true; $('quiz').hidden = false; go(0); };
+    $('againBtn').onclick = () => {
+      state.forEach((s) => { s.wrong = 0; s.status = 'todo'; s.stars = 0; });
+      updateStars(); $('end').hidden = true; $('quiz').hidden = false; go(0);
+    };
+    $('reviewBtn').onclick = () => { $('end').hidden = true; $('quiz').hidden = false; go(0); };
+
+    topicMap('startMap', false);
+  </script>
+</body>
+
+</html>
