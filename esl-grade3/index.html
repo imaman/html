@@ -15,7 +15,7 @@
   <meta name="description" content="Talking picture cards and games for 3rd grade English learners (Hebrew speakers).">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Amatic+SC:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #fff8ec;
@@ -38,6 +38,7 @@
       --g-act: #40c057;
       --g-where: #ff6b9d;
       --g-num: #20c997;
+      --g-little: #a0785a;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -148,10 +149,9 @@
     .pic { font-size: 16px; height: 6.4em; display: flex; align-items: center; justify-content: center; }
     .emo { font-size: 4em; line-height: 1; white-space: nowrap; }
     .emo.two { font-size: 3.2em; }
-    .six { display: grid; grid-template-columns: repeat(3, 1fr); gap: .1em .3em; font-size: 1.9em; line-height: 1.1; }
     .swatch {
       width: 5em; height: 5em; border-radius: 50%; background: var(--c);
-      border: .25em solid rgba(0, 0, 0, .15); box-shadow: inset -.4em -.4em 0 rgba(0, 0, 0, .08);
+      border: .25em solid rgba(128, 128, 128, .35); box-shadow: inset -.4em -.4em 0 rgba(0, 0, 0, .08);
     }
     .house { width: 6.2em; height: 6.2em; }
     .house .on.wall { fill: #ffd98a; }
@@ -185,9 +185,45 @@
     .bob { display: inline-block; animation: bob 1.2s ease-in-out infinite; }
     @keyframes bob { 50% { transform: translateY(-.25em); } }
 
+    /* under: the monkey sits below a table */
+    .scene.under .box { bottom: 2.7em; height: 1.1em; }
+    .scene.under .box::before, .scene.under .box::after {
+      content: ''; position: absolute; top: 100%; width: .4em; height: 2.6em; background: #8a5a2b; border-radius: 0 0 .15em .15em;
+    }
+    .scene.under .box::before { left: .1em; }
+    .scene.under .box::after { right: .1em; }
+    .scene.under .m { bottom: 0; left: 50%; transform: translateX(-50%); font-size: 2.2em; }
+
+    /* jump: a child bouncing over a shadow */
+    .jumper { position: relative; display: inline-block; }
+    .jumper .kid { display: inline-block; animation: jump 1s cubic-bezier(.3, 0, .7, 1) infinite; }
+    .jumper::after {
+      content: ''; position: absolute; left: 20%; right: 20%; bottom: -.06em; height: .1em;
+      border-radius: 50%; background: rgba(0, 0, 0, .18);
+    }
+    @keyframes jump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.3em); } }
+
+    /* numbers: n stars, laid out in neat rows */
+    .count { display: grid; grid-template-columns: repeat(var(--cols), auto); justify-content: center; gap: .1em .25em; font-size: 1.9em; line-height: 1.1; }
+    .count.many { font-size: 1.35em; }
+
+    /* family: four people, one picked out (or all for "family") */
+    .fam { display: flex; align-items: flex-end; gap: .05em; font-size: 2.3em; line-height: 1; }
+    .fam span { transition: none; }
+    .fam.focus span { opacity: .3; filter: grayscale(1); }
+    .fam.focus span.hl { opacity: 1; filter: none; font-size: 1.45em; }
+
+    /* and: apple + banana */
+    .and { display: flex; align-items: center; gap: .15em; font-size: 2.8em; line-height: 1; }
+    .and .plus {
+      display: grid; place-items: center; width: .8em; height: .8em; border-radius: 50%;
+      background: var(--g-little); color: #fff; font-size: .7em; font-weight: 700;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .scene.fall .m { animation: none; left: 3.6em; bottom: 20%; transform: rotate(60deg); }
-      .bob, .house.focus .on { animation: none; }
+      .bob, .house.focus .on, .jumper .kid { animation: none; }
+      .jumper .kid { transform: translateY(-.25em); }
     }
 
     /* ---------- say-it overlay ---------- */
@@ -322,24 +358,11 @@
       border-radius: 16px; border: 3px solid var(--line); background: var(--surface); color: var(--ink);
     }
     .cat-input:focus { outline: none; border-color: var(--accent); }
-    .cat-input.drawn { font-family: "Amatic SC", "Fredoka", cursive; font-weight: 700; font-size: 42px; padding-top: 4px; padding-bottom: 4px; color: #5b5b66; }
 
     .cat .svg-pencil { transform: translate(117px, 170px) scale(.6); transition: transform .7s ease-out; }
-    .cat .svg-pencil.up { transform: translate(117px, 122px) scale(.6); }
-    .cat .svg-pencil.gone { opacity: 0; }
     #gameBody { position: relative; }
-    .fly-pencil {
-      position: absolute; z-index: 10; width: 16px; height: 70px; pointer-events: none;
-      transform-origin: 50% 100%;
-      transition: left .9s ease-in-out, top .9s ease-in-out, transform .9s ease-in-out;
-    }
-    .fly-pencil svg { display: block; }
-    .fly-pencil.writing { transition: left .3s ease-out, top .3s ease-out, transform .3s; }
-    .fly-pencil.writing svg { animation: scribble .12s linear infinite alternate; transform-origin: 50% 100%; }
-    @keyframes scribble { from { transform: rotate(-5deg) translateY(-2px); } to { transform: rotate(5deg) translateY(1px); } }
-    .btn-green, .btn-red { color: #fff; font-size: 26px; padding: 12px 26px; }
+    .btn-green { color: #fff; font-size: 26px; padding: 12px 26px; }
     .btn-green { background: #2fb36d; box-shadow: 0 3px 0 #1f8a51; }
-    .btn-red { background: #e5484d; box-shadow: 0 3px 0 #b8343a; }
     .cat-hint { min-height: 1.4em; margin: 12px 0 8px; }
     .btn-yellow { background: #f5b400; color: #fff; font-size: 26px; padding: 12px 26px; box-shadow: 0 3px 0 #c48f00; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
     .clue {
@@ -461,6 +484,16 @@
     const E = (s, cls = '') => `<span class="emo ${cls}">${s}</span>`;
     const swatch = c => `<span class="swatch" style="--c:${c}"></span>`;
     const scene = kind => `<div class="scene ${kind}"><div class="box"></div><span class="m">🐒</span></div>`;
+    // n stars in neat rows (3 → one row, 4 → 2×2, 8 → 4×2, 10 → 5×2)
+    function count(n) {
+      const cols = n <= 3 ? n : n === 4 ? 2 : n <= 6 ? 3 : n <= 8 ? 4 : 5;
+      return `<div class="count${n > 6 ? ' many' : ''}" style="--cols:${cols}">${'<span>⭐</span>'.repeat(n)}</div>`;
+    }
+    // The family row; part picks one member out (like house(part)), 'all' shows everyone.
+    function fam(part) {
+      const P = [['father', '👨'], ['mother', '👩'], ['girl', '👧'], ['boy', '👦']];
+      return `<div class="fam${part === 'all' ? '' : ' focus'}">${P.map(([k, e]) => `<span class="${k === part ? 'hl' : ''}">${e}</span>`).join('')}</div>`;
+    }
     function house(part) {
       const c = p => (part === 'all' || part === p) ? `on${part === p ? ' hl' : ''}` : 'off';
       return `<svg class="house ${part === 'all' ? '' : 'focus'}" viewBox="0 0 100 100" aria-hidden="true">
@@ -475,49 +508,98 @@
 
     // ---------- words ----------
     const GROUPS = {
-      home: { en: 'Home', he: 'בית' },
+      home: { en: 'Home & yard', he: 'בית וחצר' },
       people: { en: 'People & animals', he: 'אנשים וחיות' },
       colors: { en: 'Colors', he: 'צבעים' },
       feel: { en: 'Feelings', he: 'רגשות' },
       act: { en: 'Actions', he: 'פעולות' },
       where: { en: 'Where?', he: 'איפה?' },
       num: { en: 'Numbers', he: 'מספרים' },
+      little: { en: 'Little words', he: 'מילים קטנות' },
     };
 
-    // s: example sentence; *x* marks the target word
+    // s: example sentence; *x* marks the target word.
+    // like: words whose pictures look alike (boy / brother). They never appear together as choices in a game.
     const WORDS = [
-      { id: 'house', en: 'house', he: 'בית', g: 'home', pic: house('all'), s: 'This is my *house*.' },
+      { id: 'house', en: 'house', he: 'בית', g: 'home', like: 'house', pic: house('all'), s: 'This is my *house*.' },
       { id: 'roof', en: 'roof', he: 'גג', g: 'home', pic: house('roof'), s: 'The cat is on the *roof*.' },
       { id: 'window', en: 'window', he: 'חלון', g: 'home', pic: house('win'), s: 'Look out the *window*!' },
       { id: 'door', en: 'door', he: 'דלת', g: 'home', pic: house('door'), s: 'Open the *door*, please.' },
       { id: 'bed', en: 'bed', he: 'מיטה', g: 'home', pic: E('🛏️'), s: 'I sleep in my *bed*.' },
+      { id: 'yard', en: 'yard', he: 'חצר', g: 'home', like: 'house', pic: E('🏡'), s: 'We play in the *yard*.' },
+      { id: 'tree', en: 'tree', he: 'עץ', g: 'home', pic: E('🌳'), s: 'The bird is in the *tree*.' },
+      { id: 'ball', en: 'ball', he: 'כדור', g: 'home', like: 'ball', pic: E('⚽'), s: 'Kick the *ball*!' },
+      { id: 'balloon', en: 'balloon', he: 'בלון', g: 'home', pic: E('🎈'), s: 'I have a red *balloon*.' },
 
+      { id: 'family', en: 'family', he: 'משפחה', g: 'people', pic: fam('all'), s: 'I love my *family*.' },
+      { id: 'mother', en: 'mother', he: 'אמא', g: 'people', pic: fam('mother'), s: 'My *mother* is kind.' },
+      { id: 'father', en: 'father', he: 'אבא', g: 'people', pic: fam('father'), s: 'My *father* is tall.' },
+      { id: 'brother', en: 'brother', he: 'אח', g: 'people', like: 'boy', pic: fam('boy'), s: 'My *brother* is funny.' },
+      { id: 'sister', en: 'sister', he: 'אחות', g: 'people', like: 'girl', pic: fam('girl'), s: 'My *sister* is six.' },
       { id: 'baby', en: 'baby', he: 'תינוק', g: 'people', pic: E('👶'), s: 'The *baby* is small.' },
-      { id: 'girl', en: 'girl', he: 'ילדה', g: 'people', pic: E('👧'), s: 'The *girl* is my friend.' },
-      { id: 'mom', en: 'mom', he: 'אמא', g: 'people', pic: E('👩‍🍼'), s: 'I love my *mom*.' },
+      { id: 'boy', en: 'boy', he: 'ילד', g: 'people', like: 'boy', pic: E('👦'), s: 'The *boy* has a ball.' },
+      { id: 'girl', en: 'girl', he: 'ילדה', g: 'people', like: 'girl', pic: E('👧'), s: 'The *girl* is happy.' },
+      { id: 'friend', en: 'friend', he: 'חבר / חברה', g: 'people', pic: E('🧑‍🤝‍🧑'), s: 'You are my *friend*.' },
       { id: 'doctor', en: 'doctor', he: 'רופא / רופאה', g: 'people', pic: E('🧑‍⚕️'), s: 'The *doctor* helps me.' },
       { id: 'monkey', en: 'monkey', he: 'קוף', g: 'people', pic: E('🐒'), s: 'The *monkey* is funny.' },
 
-      { id: 'white', en: 'white', he: 'לבן', g: 'colors', pic: swatch('#ffffff'), s: 'The cloud is *white*.' },
+      { id: 'red', en: 'red', he: 'אדום', g: 'colors', pic: swatch('#e53935'), s: 'The apple is *red*.' },
+      { id: 'orange', en: 'orange', he: 'כתום', g: 'colors', pic: swatch('#ff8c1a'), s: 'The carrot is *orange*.' },
+      { id: 'yellow', en: 'yellow', he: 'צהוב', g: 'colors', pic: swatch('#ffd43b'), s: 'The sun is *yellow*.' },
       { id: 'green', en: 'green', he: 'ירוק', g: 'colors', pic: swatch('#2fb344'), s: 'The tree is *green*.' },
-      { id: 'pink', en: 'pink', he: 'ורוד', g: 'colors', pic: swatch('#ff8fc7'), s: 'I like *pink*.' },
+      { id: 'blue', en: 'blue', he: 'כחול', g: 'colors', pic: swatch('#2f7de1'), s: 'The sky is *blue*.' },
       { id: 'purple', en: 'purple', he: 'סגול', g: 'colors', pic: swatch('#8a4fd8'), s: 'The ball is *purple*.' },
+      { id: 'pink', en: 'pink', he: 'ורוד', g: 'colors', pic: swatch('#ff8fc7'), s: 'I like *pink*.' },
+      { id: 'brown', en: 'brown', he: 'חום', g: 'colors', pic: swatch('#8b5a2b'), s: 'The dog is *brown*.' },
+      { id: 'black', en: 'black', he: 'שחור', g: 'colors', pic: swatch('#1f1f24'), s: 'My cat is *black*.' },
+      { id: 'white', en: 'white', he: 'לבן', g: 'colors', pic: swatch('#ffffff'), s: 'The cloud is *white*.' },
 
       { id: 'happy', en: 'happy', he: 'שמח', g: 'feel', pic: E('😄'), s: 'I am *happy*!' },
       { id: 'sad', en: 'sad', he: 'עצוב', g: 'feel', pic: E('😢'), s: 'The girl is *sad*.' },
 
       { id: 'standup', en: 'stand up', he: 'לקום / קום!', g: 'act', pic: E('🧍<span class="bob">⬆️</span>', 'two'), s: '*Stand up*, please!' },
+      { id: 'sitdown', en: 'sit down', he: 'לשבת / שב!', g: 'act', pic: E('🪑<span class="bob">⬇️</span>', 'two'), s: '*Sit down*, please.' },
+      { id: 'jump', en: 'jump', he: 'לקפוץ', g: 'act', pic: '<span class="emo jumper"><span class="kid">🧒</span></span>', s: 'I can *jump* high!' },
+      { id: 'listen', en: 'listen', he: 'להקשיב', g: 'act', pic: E('👂'), s: '*Listen* to the teacher.' },
+      { id: 'quiet', en: 'quiet', he: 'שקט', g: 'act', pic: E('🤫'), s: 'Be *quiet*, the baby is sleeping.' },
+      { id: 'stop', en: 'stop', he: 'לעצור / עצור!', g: 'act', pic: E('🛑'), s: '*Stop*! The light is red.' },
       { id: 'help', en: 'help', he: 'לעזור', g: 'act', pic: E('🤝'), s: 'Can you *help* me?' },
-      { id: 'play', en: 'play', he: 'לשחק', g: 'act', pic: E('🧒⚽', 'two'), s: "Let's *play*!" },
+      { id: 'play', en: 'play', he: 'לשחק', g: 'act', like: 'ball', pic: E('🧒⚽', 'two'), s: "Let's *play*!" },
       { id: 'falloff', en: 'fall off', he: 'ליפול (מ...)', g: 'act', pic: scene('fall'), s: 'The monkey *falls off* the box.' },
 
       { id: 'in', en: 'in', he: 'בתוך', g: 'where', pic: scene('in'), s: 'The monkey is *in* the box.' },
       { id: 'on', en: 'on', he: 'על', g: 'where', pic: scene('on'), s: 'The monkey is *on* the box.' },
+      { id: 'under', en: 'under', he: 'מתחת', g: 'where', pic: scene('under'), s: 'The monkey is *under* the table.' },
       { id: 'near', en: 'near', he: 'ליד', g: 'where', pic: scene('near'), s: 'The monkey is *near* the box.' },
+      { id: 'left', en: 'left', he: 'שמאל / שמאלה', g: 'where', pic: E('⬅️'), s: 'Turn *left*.' },
+      { id: 'right', en: 'right', he: 'ימין / ימינה', g: 'where', pic: E('➡️'), s: 'Turn *right*.' },
 
-      { id: 'six', en: 'six', he: 'שש', g: 'num', pic: `<div class="six">${'⭐'.repeat(6)}</div>`, s: 'I see *six* stars.' },
+      { id: 'one', en: 'one', he: 'אחת', g: 'num', pic: count(1), s: 'I have *one* nose.' },
+      { id: 'two', en: 'two', he: 'שתיים', g: 'num', pic: count(2), s: 'I have *two* eyes.' },
+      { id: 'three', en: 'three', he: 'שלוש', g: 'num', pic: count(3), s: 'I see *three* birds.' },
+      { id: 'four', en: 'four', he: 'ארבע', g: 'num', pic: count(4), s: 'A dog has *four* legs.' },
+      { id: 'five', en: 'five', he: 'חמש', g: 'num', pic: count(5), s: 'I have *five* fingers.' },
+      { id: 'six', en: 'six', he: 'שש', g: 'num', pic: count(6), s: 'I see *six* stars.' },
+      { id: 'seven', en: 'seven', he: 'שבע', g: 'num', pic: count(7), s: 'A week has *seven* days.' },
+      { id: 'eight', en: 'eight', he: 'שמונה', g: 'num', pic: count(8), s: 'A spider has *eight* legs.' },
+      { id: 'nine', en: 'nine', he: 'תשע', g: 'num', pic: count(9), s: 'I am *nine* years old.' },
+      { id: 'ten', en: 'ten', he: 'עשר', g: 'num', pic: count(10), s: 'I have *ten* toes.' },
+
+      { id: 'and', en: 'and', he: 'וְ... / וגם', g: 'little', pic: '<span class="and">🍎<span class="plus">+</span>🍌</span>', s: 'I have a cat *and* a dog.' },
+      { id: 'yes', en: 'yes', he: 'כן', g: 'little', pic: E('👍'), s: '*Yes*, I like it!' },
+      { id: 'no', en: 'no', he: 'לא', g: 'little', pic: E('👎'), s: '*No*, thank you.' },
     ];
     const BY_ID = Object.fromEntries(WORDS.map(w => [w.id, w]));
+    const lookAlike = (a, b) => !!a.like && a.like === b.like;
+    // n random words, none of which looks like another or like anything in `taken`.
+    function pickApart(list, n, taken = []) {
+      const out = [];
+      for (const w of shuffle(list.slice())) {
+        if (out.length === n) break;
+        if (![...taken, ...out].some(t => lookAlike(t, w))) out.push(w);
+      }
+      return out;
+    }
     const plain = s => s.replace(/\*/g, '');
     const rich = s => s.replace(/\*(.+?)\*/g, '<b>$1</b>');
 
@@ -542,6 +624,20 @@
       ['🙌', 'Put your hands on your head!', 'שימו ידיים על הראש!'],
       ['👂', 'Put your hand near your ear!', 'שימו יד ליד האוזן!'],
       ['🛏️', 'Go to bed!', 'לכו לישון!'],
+      ['🧒', 'Jump!', 'קפצו!'],
+      ['🤫', 'Be quiet!', 'שקט!'],
+      ['👂', 'Listen!', 'הקשיבו!'],
+      ['🛑', 'Stop!', 'עצרו!'],
+      ['⬅️', 'Point left!', 'הצביעו שמאלה!'],
+      ['➡️', 'Point right!', 'הצביעו ימינה!'],
+      ['🔴', 'Touch something red!', 'געו במשהו אדום!'],
+      ['🔵', 'Touch something blue!', 'געו במשהו כחול!'],
+      ['🟡', 'Touch something yellow!', 'געו במשהו צהוב!'],
+      ['🖐️', 'Show ten fingers!', 'הראו עשר אצבעות!'],
+      ['✌️', 'Show two fingers!', 'הראו שתי אצבעות!'],
+      ['🌳', 'Be a tree!', 'תהיו עץ!'],
+      ['🎈', 'Be a balloon!', 'תהיו בלון!'],
+      ['👍', 'Show me yes!', 'הראו "כן"!'],
     ];
 
     // The Cat Says: the child types the Hebrew meaning of the sentence's last word.
@@ -556,7 +652,7 @@
       { id: 'bed', w: 'bed', s: 'Good night! Now I go to *bed*.', he: 'מיטה', ok: ['מיטה', 'מטה', 'למיטה', 'לישון'] },
       { id: 'baby', w: 'baby', s: 'I am not a *baby*!', he: 'תינוק', ok: ['תינוק', 'תינוקת', 'בייבי'] },
       { id: 'girl', w: 'girl', s: 'My best friend is a *girl*.', he: 'ילדה', ok: ['ילדה', 'בת', 'נערה', 'בנות', 'ילדות'] },
-      { id: 'mom', w: 'mom', s: 'I love my *mom*.', he: 'אמא', ok: ['אמא', 'אימא', 'אם', 'אמא שלי', 'אימא שלי'] },
+      { id: 'mother', w: 'mother', s: 'I love my *mother*.', he: 'אמא', ok: ['אמא', 'אימא', 'אם', 'אמא שלי', 'אימא שלי'] },
       { id: 'doctor', w: 'doctor', s: 'I feel sick. I need a *doctor*.', he: 'רופא', ok: ['רופא', 'רופאה', 'דוקטור', 'רופאים'] },
       { id: 'monkey', w: 'monkey', s: 'My friend is a *monkey*.', he: 'קוף', ok: ['קוף', 'קופה', 'קופיף'] },
       { id: 'white', w: 'white', s: 'My milk is *white*.', he: 'לבן', ok: ['לבן', 'לבנה', 'לבנים'] },
@@ -572,6 +668,40 @@
       { id: 'in', w: 'in', s: 'It is cold outside. Come *in*!', he: 'פנימה', ok: ['פנימה', 'בפנים', 'בתוך', 'תוך', 'בוא פנימה', 'היכנס', 'תיכנס', 'תכנס', 'כנס', 'להיכנס', 'ב'] },
       { id: 'near', w: 'near', s: "Don't be shy. Come *near*.", he: 'קרוב', ok: ['קרוב', 'קרובה', 'ליד', 'התקרב', 'תתקרב', 'קרוב יותר', 'להתקרב'] },
       { id: 'six', w: 'six', s: 'How many fish do I want? *Six*!', he: 'שש', ok: ['שש', 'שישה', '6'] },
+      { id: 'yard', w: 'yard', s: 'Come and play in the *yard*.', he: 'חצר', ok: ['חצר', 'החצר', 'גינה', 'בחצר'] },
+      { id: 'tree', w: 'tree', s: 'A bird lives in my *tree*.', he: 'עץ', ok: ['עץ', 'עצים', 'אילן'] },
+      { id: 'ball', w: 'ball', s: 'Throw me the *ball*!', he: 'כדור', ok: ['כדור', 'כדורים', 'הכדור'] },
+      { id: 'balloon', w: 'balloon', s: 'Happy birthday! Here is a *balloon*.', he: 'בלון', ok: ['בלון', 'בלונים'] },
+      { id: 'family', w: 'family', s: 'I love my *family*.', he: 'משפחה', ok: ['משפחה', 'משפחה שלי', 'משפחתי', 'משפחות'] },
+      { id: 'father', w: 'father', s: 'This is my *father*.', he: 'אבא', ok: ['אבא', 'אב', 'אבא שלי', 'אבי'] },
+      { id: 'brother', w: 'brother', s: 'He is my big *brother*.', he: 'אח', ok: ['אח', 'אחי', 'אח שלי', 'אחים'] },
+      { id: 'sister', w: 'sister', s: 'She is my little *sister*.', he: 'אחות', ok: ['אחות', 'אחותי', 'אחות שלי', 'אחיות'] },
+      { id: 'boy', w: 'boy', s: 'I am a cat, not a *boy*!', he: 'ילד', ok: ['ילד', 'בן', 'נער', 'ילדים', 'בנים'] },
+      { id: 'friend', w: 'friend', s: 'You are my best *friend*.', he: 'חבר', ok: ['חבר', 'חברה', 'חברים', 'חברות', 'חבר טוב', 'חברה טובה', 'חבר הכי טוב'] },
+      { id: 'red', w: 'red', s: 'My ball is *red*.', he: 'אדום', ok: ['אדום', 'אדומה', 'אדומים'] },
+      { id: 'orange', w: 'orange', s: 'My fur is *orange*.', he: 'כתום', ok: ['כתום', 'כתומה', 'כתומים', 'תפוז'] },
+      { id: 'yellow', w: 'yellow', s: 'The sun is *yellow*.', he: 'צהוב', ok: ['צהוב', 'צהובה', 'צהובים'] },
+      { id: 'blue', w: 'blue', s: 'The sea is *blue*.', he: 'כחול', ok: ['כחול', 'כחולה', 'כחולים', 'תכלת'] },
+      { id: 'brown', w: 'brown', s: 'My chocolate is *brown*.', he: 'חום', ok: ['חום', 'חומה', 'חומים'] },
+      { id: 'black', w: 'black', s: 'My friend the cat is *black*.', he: 'שחור', ok: ['שחור', 'שחורה', 'שחורים'] },
+      { id: 'sitdown', w: 'sit down', s: 'You look tired. *Sit down*.', he: 'לשבת', ok: ['לשבת', 'שב', 'שבי', 'שבו', 'תשב', 'תשבי', 'תשבו', 'להתיישב', 'התיישב'] },
+      { id: 'jump', w: 'jump', s: 'A frog can *jump*.', he: 'לקפוץ', ok: ['לקפוץ', 'קופץ', 'קופצת', 'קפוץ', 'קפצו', 'קפיצה', 'קופצים'] },
+      { id: 'listen', w: 'listen', s: 'I have a story. Please *listen*.', he: 'להקשיב', ok: ['להקשיב', 'הקשב', 'הקשיבו', 'תקשיב', 'תקשיבי', 'תקשיבו', 'הקשיבי', 'לשמוע', 'שמע', 'תשמע', 'שמעו'] },
+      { id: 'quiet', w: 'quiet', s: 'The baby is sleeping. Be *quiet*.', he: 'שקט', ok: ['שקט', 'שקטה', 'שקטים', 'בשקט', 'תהיה בשקט', 'שששש', 'ששש', 'הס', 'לשתוק', 'שתוק'] },
+      { id: 'stop', w: 'stop', s: 'The light is red. *Stop*!', he: 'עצור', ok: ['עצור', 'עצרו', 'עצרי', 'לעצור', 'תעצור', 'תעצרי', 'תעצרו', 'די', 'סטופ'] },
+      { id: 'left', w: 'left', s: 'Where is the fish? Turn *left*.', he: 'שמאלה', ok: ['שמאלה', 'שמאל', 'לשמאל', 'צד שמאל'] },
+      { id: 'right', w: 'right', s: 'Where is the milk? Turn *right*.', he: 'ימינה', ok: ['ימינה', 'ימין', 'לימין', 'צד ימין'] },
+      { id: 'one', w: 'one', s: 'How many noses do I have? *One*!', he: 'אחת', ok: ['אחת', 'אחד', '1'] },
+      { id: 'two', w: 'two', s: 'How many eyes do I have? *Two*!', he: 'שתיים', ok: ['שתיים', 'שתים', 'שניים', 'שנים', 'שתי', 'שני', '2'] },
+      { id: 'three', w: 'three', s: 'How many fish are in my bowl? *Three*!', he: 'שלוש', ok: ['שלוש', 'שלושה', '3'] },
+      { id: 'four', w: 'four', s: 'How many legs do I have? *Four*!', he: 'ארבע', ok: ['ארבע', 'ארבעה', '4'] },
+      { id: 'five', w: 'five', s: 'How many fingers are on a hand? *Five*!', he: 'חמש', ok: ['חמש', 'חמישה', '5'] },
+      { id: 'seven', w: 'seven', s: 'How many days in a week? *Seven*!', he: 'שבע', ok: ['שבע', 'שבעה', '7'] },
+      { id: 'eight', w: 'eight', s: 'How many legs does a spider have? *Eight*!', he: 'שמונה', ok: ['שמונה', '8'] },
+      { id: 'nine', w: 'nine', s: 'A cat has many lives. How many? *Nine*!', he: 'תשע', ok: ['תשע', 'תשעה', '9'] },
+      { id: 'ten', w: 'ten', s: 'How many toes do you have? *Ten*!', he: 'עשר', ok: ['עשר', 'עשרה', '10'] },
+      { id: 'yes', w: 'yes', s: 'Do I want a fish? *Yes*!', he: 'כן', ok: ['כן', 'בטח', 'כמובן', 'יס'] },
+      { id: 'no', w: 'no', s: 'Do I want a bath? *No*!', he: 'לא', ok: ['לא', 'ממש לא'] },
     ];
     // Hebrew clues for the yellow "רמז" button: a nudge that doesn't give the word away.
     const CAT_CLUES = {
@@ -583,7 +713,7 @@
       bed: 'יש בה כרית ושמיכה',
       baby: 'שותה מבקבוק, ומחליפים לו חיתול',
       girl: 'בכיתה יש בנים, ויש גם…',
-      mom: 'יש לה ילדים, והיא אוהבת אותם הכי בעולם',
+      mother: 'יש לה ילדים, והיא אוהבת אותם הכי בעולם',
       doctor: 'לובש חלוק לבן ומקשיב ללב שלך',
       monkey: 'חי בג׳ונגל וקופץ מענף לענף',
       white: 'הצבע של העננים ביום יפה',
@@ -599,6 +729,40 @@
       in: 'כשקר וגשום בחוץ, לאן הולכים?',
       near: 'אם אפשר לגעת בזה עם היד, זה…',
       six: 'כמה רגליים יש לנמלה?',
+      yard: 'השטח שמסביב לבית, איפה שיש דשא',
+      tree: 'יש לו גזע, ענפים ועלים',
+      ball: 'בועטים בו בכדורגל',
+      balloon: 'ממלאים אותו באוויר, ובמסיבה הוא עף למעלה',
+      family: 'אמא, אבא, אחים ואחיות ביחד',
+      father: 'הוא ההורה שהוא לא אמא',
+      brother: 'ילד שיש לו אותם הורים כמו לך',
+      sister: 'ילדה שיש לה אותם הורים כמו לך',
+      boy: 'בכיתה יש בנות, ויש גם…',
+      friend: 'מישהו שאוהבים לשחק ולצחוק איתו',
+      red: 'הצבע של עגבנייה',
+      orange: 'הצבע של גזר',
+      yellow: 'הצבע של בננה',
+      blue: 'הצבע של השמיים ביום בהיר',
+      brown: 'הצבע של שוקולד',
+      black: 'הצבע של הלילה',
+      sitdown: 'מה עושים על כיסא?',
+      jump: 'מה עושה צפרדע?',
+      listen: 'מה עושים עם האוזניים?',
+      quiet: 'בספרייה צריך להיות…',
+      stop: 'מה עושים ברמזור אדום?',
+      left: 'הצד ההפוך מימין',
+      right: 'הצד ההפוך משמאל',
+      one: 'כמה אף יש לך?',
+      two: 'כמה עיניים יש לך?',
+      three: 'כמה גלגלים יש לתלת־אופן?',
+      four: 'כמה רגליים יש לכלב?',
+      five: 'כמה אצבעות יש ביד אחת?',
+      seven: 'כמה ימים יש בשבוע?',
+      eight: 'כמה רגליים יש לעכביש?',
+      nine: 'מספר אחד לפני עשר',
+      ten: 'כמה אצבעות יש בשתי הידיים?',
+      yes: 'ההפך של "לא"',
+      no: 'ההפך של "כן"',
     };
     const CAT_PICS = { cheese: '<span class="emo">🧀</span>' };
     const FINALS = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
@@ -618,7 +782,6 @@
       <path d="M5.5 13v43M10.5 13v43" stroke="#e0a514" stroke-width="1"/>
       <polygon points="0.5,56 15.5,56 8,70" fill="#f3d2a2" stroke="#8a5a2b" stroke-width="1" stroke-linejoin="round"/>
       <polygon points="5.2,64.6 10.8,64.6 8,70" fill="#3a3a3a"/>`;
-    const PENCIL_SVG = `<svg viewBox="0 0 16 70" width="16" height="70" aria-hidden="true">${PENCIL_PARTS}</svg>`;
 
     function catSVG(dark) {
       const GINGER = '#f5a54a', BROWN = '#7a4a2a';
@@ -855,6 +1018,8 @@
 
     // ---------- stars ----------
     let stars = store.get('stars', {});
+    // "mom" became "mother": keep the stars earned under the old id.
+    if (stars.mom) { stars.mother = (stars.mother || 0) + stars.mom; delete stars.mom; store.set('stars', stars); }
     function addStar(id) { stars[id] = (stars[id] || 0) + 1; store.set('stars', stars); updateStars(); }
     function updateStars() {
       const total = Object.values(stars).reduce((a, b) => a + b, 0);
@@ -885,11 +1050,47 @@
       $('tabPlay').setAttribute('aria-selected', name === 'play');
       $('learn').hidden = name !== 'learn';
       $('play').hidden = name !== 'play';
-      if (name === 'learn') leaveGame();
       store.set('tab', name);
     }
-    $('tabLearn').onclick = () => showTab('learn');
-    $('tabPlay').onclick = () => showTab('play');
+    $('tabLearn').onclick = () => navigate('/learn');
+    $('tabPlay').onclick = () => navigate('/play');
+
+    // ---------- routing ----------
+    // Hash routes, so the browser's back / forward buttons work (and links work offline, from file://):
+    //   #/learn   #/learn/say   #/play   #/play/<game>
+    // history.state.depth counts the app's own entries, so an in-app "back" button can use history.back()
+    // without leaving the app when the page was opened straight at a deep link.
+    let currentGame = null;
+    const depth = () => history.state?.depth || 0;
+    function navigate(path) {
+      if (location.hash === '#' + path) return;
+      history.pushState({ depth: depth() + 1 }, '', '#' + path);
+      route();
+    }
+    function redirect(path) {
+      history.replaceState({ depth: depth() }, '', '#' + path);
+      route();
+    }
+    // Go up to `parent`: a real "back" when we got here from inside the app, otherwise replace this entry.
+    function up(parent) {
+      if (depth() > 0) history.back(); else redirect(parent);
+    }
+    function route() {
+      const [tab, sub] = location.hash.replace(/^#\/?/, '').split('/');
+      if (tab !== 'learn' && tab !== 'play') return redirect('/' + store.get('tab', 'learn'));
+      if (tab === 'learn' && sub && sub !== 'say') return redirect('/learn');
+      if (tab === 'play' && sub && !GAMES[sub]) return redirect('/play');
+      showTab(tab);
+      const wantSay = tab === 'learn' && sub === 'say';
+      if (wantSay && $('sayit').hidden) openSayIt();
+      if (!wantSay && !$('sayit').hidden) closeSayIt();
+      const wantGame = tab === 'play' && sub || null;
+      if (wantGame !== currentGame) {
+        if (wantGame) { GAMES[wantGame](); currentGame = wantGame; } else leaveGame();
+      }
+    }
+    addEventListener('popstate', route);
+    addEventListener('hashchange', route);  // a route typed into the address bar
 
     // ---------- LEARN ----------
     let filter = 'all';
@@ -902,7 +1103,7 @@
         Object.entries(GROUPS).map(([k, g]) => chip(k, g.en, `var(--g-${k})`)).join('') +
         `<button class="say-it" id="sayItBtn">🎤 Say it!</button>`;
       $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { filter = b.dataset.f; renderChips(); renderCards(); });
-      $('sayItBtn').onclick = openSayIt;
+      $('sayItBtn').onclick = () => navigate('/learn/say');
     }
 
     function renderCards() {
@@ -963,10 +1164,10 @@
     $('sayNext').onclick = () => { sayIdx++; showSayCard(); };
     $('sayAgain').onclick = revealSay;
     $('sayHeBtn').onclick = () => { $('sayHe').textContent = sayList[sayIdx % sayList.length].he; };
-    $('sayClose').onclick = closeSayIt;
+    $('sayClose').onclick = () => up('/learn');
     document.addEventListener('keydown', e => {
       if ($('sayit').hidden) return;
-      if (e.key === 'Escape') closeSayIt();
+      if (e.key === 'Escape') up('/learn');
       else if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); $('sayNext').click(); }
     });
 
@@ -978,6 +1179,8 @@
 
     function leaveGame() {
       clearGameTimers();
+      currentGame = null;
+      if (canSpeak) speechSynthesis.cancel();
       $('game').hidden = true; $('game').innerHTML = '';
       $('menu').hidden = false;
     }
@@ -990,7 +1193,7 @@
           <h2>${title}</h2>
           <span class="status" id="${statusId}"></span>
         </div><div id="gameBody"></div>`;
-      $('backBtn').onclick = leaveGame;
+      $('backBtn').onclick = () => up('/play');
       return $('gameBody');
     }
     function showResult(body, emoji, title, again) {
@@ -1001,11 +1204,11 @@
           <button class="btn" id="menuBtn">Other games</button></div>
         </div>`;
       $('againBtn').onclick = again;
-      $('menuBtn').onclick = leaveGame;
+      $('menuBtn').onclick = () => up('/play');
       confetti();
     }
 
-    document.querySelectorAll('.tile').forEach(t => t.onclick = () => GAMES[t.dataset.game]());
+    document.querySelectorAll('.tile').forEach(t => t.onclick = () => navigate('/play/' + t.dataset.game));
 
     const GAMES = {
       // --- Listen & Tap ---
@@ -1026,7 +1229,7 @@
             return showResult(body, '⭐'.repeat(Math.max(1, Math.round(score / 2))), `${msg} ${score} / ${rounds.length}`, GAMES.listen);
           }
           const target = rounds[r];
-          const options = shuffle([target, ...shuffle(WORDS.filter(w => w.id !== target.id)).slice(0, 3)]);
+          const options = shuffle([target, ...pickApart(WORDS.filter(w => w.id !== target.id), 3, [target])]);
           let firstTry = true, locked = false;
           $('ltStatus').textContent = `${r + 1} / ${rounds.length} · ⭐ ${score}`;
           body.innerHTML = `<button class="listen" id="listenBtn">🔊 Listen</button>
@@ -1058,7 +1261,7 @@
       memory() {
         clearGameTimers();
         const body = gameShell('🧠 Memory Match', 'mmStatus');
-        const picks = shuffle(WORDS).slice(0, 6);
+        const picks = pickApart(WORDS, 6);
         const cards = shuffle(picks.flatMap(w => [{ id: w.id, kind: 'pic' }, { id: w.id, kind: 'word' }]));
         let open = [], moves = 0, found = 0, busy = false;
         const status = () => $('mmStatus').textContent = `Moves: ${moves} · Pairs: ${found} / ${picks.length}`;
@@ -1114,7 +1317,6 @@
             <input id="catInput" class="cat-input" dir="rtl" lang="he" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="כתבו כאן…" aria-label="Answer in Hebrew">
             <button class="btn btn-green" id="catOk" lang="he">תשובה</button>
             <button class="btn btn-yellow" id="catClueBtn" lang="he">רמז</button>
-            <button class="btn btn-red" id="catNo" lang="he">לא</button>
           </div>
           <div class="row" id="catNextRow" hidden><button class="btn primary" id="catNext">Next ➡</button></div>`;
         const bubble = $('catBubble'), cat1 = $('cat1'), cat2 = $('cat2'), input = $('catInput');
@@ -1124,10 +1326,7 @@
         function ask() {
           item = rounds[r];
           cat1.className = 'cat'; cat2.className = 'cat away';
-          cat1.querySelector('.svg-pencil').setAttribute('class', 'svg-pencil');
-          body.querySelector('.fly-pencil')?.remove();
-          input.readOnly = false; input.classList.remove('drawn');
-          $('catOk').hidden = false; $('catNo').hidden = false; $('catClueBtn').hidden = false;
+          $('catOk').hidden = false; $('catClueBtn').hidden = false;
           $('catClue').hidden = true; $('catCluePic').hidden = true;
           bubble.className = 'bubble'; bubble.hidden = false;
           bubble.innerHTML = rich(item.s);
@@ -1137,13 +1336,12 @@
           status();
           later(() => speak(plain(item.s)), 300);
         }
-        function done(keepAnswer = false) {
-          $('catAnswer').hidden = !keepAnswer; $('catNextRow').hidden = false;
+        function done() {
+          $('catAnswer').hidden = true; $('catNextRow').hidden = false;
           $('catHint').textContent = '';
           $('catNext').focus();
         }
         function submit() {
-          if (input.readOnly) return;
           const v = input.value;
           if (!v.trim()) return input.focus();
           if (!/[א-ת0-9]/.test(v)) { $('catHint').textContent = 'כתבו בעברית, בבקשה 🙂'; return input.focus(); }
@@ -1173,78 +1371,6 @@
             done();
           }, 4300);
         }
-        // "No": the cat pulls a pencil out of its pocket and writes the answer in the text box.
-        function giveUp() {
-          $('catOk').hidden = true; $('catNo').hidden = true; $('catClueBtn').hidden = true;
-          input.readOnly = true; input.value = ''; input.blur();
-          input.classList.add('drawn');
-          $('catHint').textContent = '';
-          bubble.innerHTML = 'Let me show you! ✏️';
-
-          const svgPencil = cat1.querySelector('.svg-pencil');
-          const pencil = document.createElement('div');
-          pencil.className = 'fly-pencil';
-          pencil.innerHTML = PENCIL_SVG;
-          pencil.hidden = true;
-          body.appendChild(pencil);
-
-          const origin = () => body.getBoundingClientRect();
-          // Put the pencil's tip at (x, y), relative to the game body.
-          const place = (x, y, rot, scale = 1) => {
-            pencil.style.left = `${x - 8}px`;
-            pencil.style.top = `${y - 70}px`;
-            pencil.style.transform = `rotate(${rot}deg) scale(${scale})`;
-          };
-          const cs = getComputedStyle(input);
-          const ctx = document.createElement('canvas').getContext('2d');
-          // Where the end of the written text is (RTL: text grows leftwards from the right padding).
-          const textEnd = text => {
-            ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-            const ir = input.getBoundingClientRect(), o = origin();
-            const x = ir.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth) - ctx.measureText(text).width;
-            return [x - o.left, ir.top - o.top + ir.height * 0.62];
-          };
-          let pocketTip;
-
-          // 1. Pull the pencil up out of the pocket.
-          svgPencil.classList.add('up');
-          // 2. Swap to a free-flying pencil at the same spot, then fly it to the text box.
-          later(() => {
-            const pr = svgPencil.getBoundingClientRect(), o = origin();
-            pocketTip = [pr.left + pr.width / 2 - o.left, pr.bottom - o.top];
-            const startScale = pr.height / 70;
-            pencil.style.transition = 'none';
-            place(...pocketTip, 0, startScale);
-            pencil.hidden = false;
-            svgPencil.classList.add('gone');
-            pencil.offsetWidth;  // apply the start position before turning transitions back on
-            pencil.style.transition = '';
-            place(...textEnd(''), 28);
-          }, 900);
-          // 3. Write the word one letter at a time, the pencil following the text.
-          const letters = [...item.he];
-          const t0 = 900 + 1000;
-          later(() => pencil.classList.add('writing'), t0);
-          letters.forEach((ch, i) => later(() => {
-            input.value += ch;
-            place(...textEnd(input.value), 28);
-          }, t0 + 150 + i * 420));
-          // 4. Put the pencil back in the pocket.
-          const t1 = t0 + 150 + letters.length * 420 + 200;
-          later(() => {
-            pencil.classList.remove('writing');
-            bubble.innerHTML = `<b>${item.w}</b> = <span dir="rtl" lang="he">${item.he}</span>`;
-            place(...pocketTip, 0, 0.5);
-          }, t1);
-          later(() => {
-            pencil.remove();
-            svgPencil.setAttribute('class', 'svg-pencil up');
-          }, t1 + 950);
-          later(() => {
-            svgPencil.setAttribute('class', 'svg-pencil');
-            done(true);
-          }, t1 + 1050);
-        }
         function next() {
           gameTimers.forEach(clearTimeout); gameTimers = [];
           r++;
@@ -1256,7 +1382,6 @@
         }
 
         $('catOk').onclick = submit;
-        $('catNo').onclick = giveUp;
         // First press: a Hebrew clue. Second press: the picture too.
         $('catClueBtn').onclick = () => {
           if ($('catClue').hidden) {
@@ -1328,7 +1453,7 @@
     // ---------- init ----------
     renderChips();
     renderCards();
-    showTab(store.get('tab', 'learn'));
+    route();
 
     // ---------- offline / installable ----------
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
