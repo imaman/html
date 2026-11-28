@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>איך מפיקים חשמל?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF2F4; --surface:#FFFFFF; --ink:#1D2B36; --muted:#56666F; --line:#D3DCE3;
+  --volt:#E0A200; --volt-soft:#FFF3C4; --ok:#1F7A49; --ok-soft:#E1F3E8; --bad:#B23A2E; --bad-soft:#FBE4E1;
+  --flame:#E2622B; --c-wind:#21808C; --c-hydro:#2D67B0; --c-coal:#6A5A52; --c-gas:#C04A25;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121A20; --surface:#1B252D; --ink:#E6EDF1; --muted:#9DAEBA; --line:#2E3C47;
+    --volt:#F2C230; --volt-soft:#3A3316; --ok:#5CC98C; --ok-soft:#173326; --bad:#F08A7E; --bad-soft:#3B1F1B;
+    --flame:#F08A4B; --c-wind:#4DB6C2; --c-hydro:#6E9FE0; --c-coal:#B4A399; --c-gas:#EB8061;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121A20; --surface:#1B252D; --ink:#E6EDF1; --muted:#9DAEBA; --line:#2E3C47;
+  --volt:#F2C230; --volt-soft:#3A3316; --ok:#5CC98C; --ok-soft:#173326; --bad:#F08A7E; --bad-soft:#3B1F1B;
+  --flame:#F08A4B; --c-wind:#4DB6C2; --c-hydro:#6E9FE0; --c-coal:#B4A399; --c-gas:#EB8061;
+  color-scheme:dark;
+}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Assistant","Arial Hebrew",Arial,sans-serif;font-size:18px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:"Secular One","Assistant",Arial,sans-serif;font-weight:400;line-height:1.25;margin:0 0 .5em}
+h1{font-size:2.1rem}
+h2{font-size:1.55rem}
+h3{font-size:1.25rem}
+p{margin:0 0 .8em}
+img,svg{max-width:100%}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:680px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:inherit;font-family:"Secular One","Assistant",sans-serif;font-size:1.1rem;background:none;border:0;color:var(--ink);cursor:pointer;padding:8px 4px;display:flex;align-items:center;gap:8px}
+.brand .b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--volt-soft);border:2px solid var(--volt)}
+.prog{display:flex;gap:6px;align-items:center;font-size:.9rem;color:var(--muted)}
+.prog i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);display:inline-block}
+.prog i.on{background:var(--volt);border-color:var(--volt)}
+
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 48px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+.muted{color:var(--muted)}
+.small{font-size:.92rem}
+
+.btn{font:inherit;font-weight:600;min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+.hero{padding:8px 0 4px}
+.hero .lead{font-size:1.15rem;color:var(--muted);max-width:34em}
+.hero-chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0 6px;font-weight:700}
+.hero-chain .q{min-width:54px;height:40px;border:2px dashed var(--line);border-radius:10px;display:inline-grid;place-items:center;color:var(--muted)}
+
+.opts{display:grid;gap:10px}
+.opt{font:inherit;text-align:right;min-height:52px;padding:12px 16px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:flex;gap:10px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.sel{border-color:var(--ink);background:var(--bg)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.opt .box{width:22px;height:22px;border:2px solid var(--muted);border-radius:6px;flex:none;display:inline-grid;place-items:center;font-size:.85rem}
+.opt.sel .box{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:440px){.grid4{grid-template-columns:1fr}}
+.card{font:inherit;text-align:right;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-inline-start:8px solid var(--c);border-radius:14px;padding:14px 16px;cursor:pointer;min-height:92px;display:flex;flex-direction:column;gap:4px}
+.card:hover:not(:disabled){border-color:var(--c)}
+.card:disabled{opacity:.5;cursor:not-allowed}
+.card .n{font-family:"Secular One",sans-serif;font-size:1.15rem}
+.card .s{font-size:.9rem;color:var(--muted)}
+.card .done{font-size:.9rem;color:var(--ok);font-weight:700}
+
+.tbl-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.95rem}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:700;color:var(--muted);font-size:.85rem}
+td.nm{font-weight:700;border-inline-start:6px solid var(--c)}
+td .unk{color:var(--muted)}
+.vpill{display:inline-block;background:var(--volt-soft);border:2px solid var(--volt);border-radius:999px;padding:2px 10px;font-weight:700;white-space:nowrap;font-size:.9rem}
+tr.fresh td{animation:fresh 1.6s ease-out}
+@keyframes fresh{from{background:var(--volt-soft)}to{background:transparent}}
+
+.stage{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;font:inherit;text-align:right;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;margin-bottom:10px;min-height:56px}
+.stage:hover:not(:disabled){border-color:var(--ink)}
+.stage:disabled{cursor:not-allowed;color:var(--muted)}
+.stage .t{font-weight:700}
+.stage .st{font-size:.88rem;color:var(--muted)}
+
+.st-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.st-head .dot{width:16px;height:16px;border-radius:50%;background:var(--c);flex:none}
+.st-head h2{margin:0}
+.stepper{list-style:none;padding:0;margin:12px 0 18px;display:flex;gap:6px;flex-wrap:wrap}
+.stepper li{font-size:.82rem;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted)}
+.stepper li.cur{border-color:var(--c);color:var(--ink);font-weight:700}
+.stepper li.past{background:var(--bg)}
+
+.fig{margin:4px 0 14px;background:var(--bg);border-radius:12px;padding:8px}
+.fig svg{display:block;width:100%;height:auto}
+.fig text{font-family:"Assistant",Arial,sans-serif;font-size:13px;fill:var(--muted)}
+.rotor{transform-box:fill-box;transform-origin:center}
+.spinning .rotor{animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(-360deg)}}
+
+.note{background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:8px}
+.def{border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:grid;gap:6px}
+.tag{display:inline-block;font-weight:700;border-radius:8px;padding:1px 8px;font-size:.9rem}
+.tag.pass{background:var(--bg);border:1.5px solid var(--ink)}
+.tag.change{background:var(--volt-soft);border:1.5px solid var(--volt)}
+
+.chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0}
+.slot{font:inherit;font-weight:700;min-width:96px;min-height:56px;padding:8px 10px;border-radius:12px;border:2px dashed var(--muted);background:var(--surface);color:var(--ink);cursor:pointer}
+.slot.filled{border-style:solid;border-color:var(--ink)}
+.slot.ok{border-color:var(--ok);background:var(--ok-soft)}
+.slot.bad{border-color:var(--bad);background:var(--bad-soft)}
+.slot.volt{border-color:var(--volt);background:var(--volt-soft)}
+.slot .ph{color:var(--muted);font-weight:400}
+.slot:disabled{cursor:default}
+.arr{color:var(--muted);font-size:1.3rem}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{font:inherit;min-height:48px;padding:8px 16px;border-radius:999px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip:disabled{opacity:.3;cursor:default}
+.msg{border-radius:12px;padding:10px 14px;margin:10px 0}
+.msg.ok{background:var(--ok-soft);border:1.5px solid var(--ok)}
+.msg.bad{background:var(--bad-soft);border:1.5px solid var(--bad)}
+.msg.info{background:var(--volt-soft);border:1.5px solid var(--volt)}
+
+.hop{border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.hop.cur{border-color:var(--c)}
+.say{font-style:italic;margin-bottom:10px}
+.say::before{content:"⚡ ";font-style:normal}
+.ft{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:10px}
+.ft span.e{background:var(--bg);border-radius:8px;padding:6px 10px;flex:1 1 0;text-align:center}
+.hop .why{font-size:.95rem;color:var(--muted);margin:6px 0 0}
+.two{display:flex;gap:10px;flex-wrap:wrap}
+.two .btn{flex:1 1 140px}
+
+.row{border-bottom:1px solid var(--line);padding:12px 0}
+.row:last-child{border-bottom:0}
+.row .t{margin-bottom:8px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{font:inherit;min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;flex:1 1 90px}
+.seg button.ok{border-color:var(--ok);background:var(--ok-soft);font-weight:700}
+.seg button.bad{border-color:var(--bad);background:var(--bad-soft)}
+.row .hint{font-size:.9rem;color:var(--bad);margin-top:6px}
+
+select{font:inherit;min-height:46px;width:100%;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+select.ok{border-color:var(--ok);background:var(--ok-soft)}
+select.bad{border-color:var(--bad);background:var(--bad-soft)}
+dl.dict{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+dl.dict dt{font-weight:700}
+dl.dict dd{margin:0}
+
+.big-chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:700;margin:12px 0}
+.big-chain .lnk{padding:8px 12px;border-radius:10px;border:2px solid var(--ink)}
+.big-chain .lnk.v{background:var(--volt-soft);border-color:var(--volt)}
+.big-chain .via{display:flex;flex-direction:column;align-items:center;font-size:.8rem;color:var(--muted);line-height:1.1}
+.big-chain .via b{font-size:1.2rem;color:var(--ink)}
+
+@media (max-width:560px){
+  .chain,.big-chain{flex-direction:column;align-items:stretch}
+  .chain .arr,.big-chain .via b{display:inline-block;transform:rotate(-90deg)}
+  .chain .arr{align-self:center;line-height:1}
+  .big-chain .via{flex-direction:row;gap:8px;justify-content:center}
+  .big-chain .lnk{text-align:center}
+  table.board{min-width:0}
+  table.board thead{display:none}
+  table.board tr{display:grid;grid-template-columns:1fr;border:1px solid var(--line);border-inline-start:6px solid var(--c);border-radius:12px;margin-bottom:10px;padding:6px 4px}
+  table.board td{border:0;padding:4px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  table.board td.nm{border:0}
+  table.board td[data-l]::before{content:attr(data-l);color:var(--muted);font-size:.85rem;font-weight:400}
+}
+@media (prefers-reduced-motion: reduce){
+  .spinning .rotor{animation:none}
+  tr.fresh td{animation:none}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <button class="brand" data-act="home"><span class="b" aria-hidden="true">⚡</span>איך מפיקים חשמל?</button>
+  <div class="prog" id="prog"></div>
+</div></header>
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<script>
+(function(){
+const KEY = 'hafakat-hashmal-v1';
+const ORDER = ['wind','hydro','coal','gas'];
+const CORE = ['טורבינה','מחולל','אנרגיה חשמלית'];
+const CORE_HOPS = [
+  {from:'תנועת הטורבינה', to:'תנועת המחולל', a:'pass',
+   say:'הטורבינה מחוברת בציר למחולל. כשהיא מסתובבת, סובבתי איתה גם את המחולל.',
+   why:'לפני ואחרי זו אנרגיית תנועה. היא רק עברה מהטורבינה למחולל.'},
+  {from:'תנועת המחולל', to:'אנרגיה חשמלית', a:'change',
+   say:'בתוך המחולל קרה משהו מיוחד: יצאתי ממנו בתור חשמל!',
+   why:'תנועה וחשמל הם שני סוגים שונים של אנרגיה, לכן האנרגיה הפכה.'}
+];
+
+const S = {
+  wind:{
+    id:'wind', name:'טורבינת רוח', short:'הרוח מסובבת כנפיים ענקיות',
+    info:['הרוח דוחפת את הכנפיים הגדולות של הטורבינה, והן מסתובבות.','הכנפיים מחוברות לציר, והציר מסובב מחולל חשמל שנמצא בראש העמוד.'],
+    israel:'בישראל יש טורבינות רוח ברמת הגולן, בכרם יודפת שבגליל ובערבה.',
+    mover:'רוח', tableMover:'רוח',
+    distract:{'סכר':'סכר שייך לתחנה שעובדת עם מים, לא עם רוח.','ארובה':'ארובה מוציאה עשן. בטורבינת רוח לא שורפים כלום.'},
+    hops:[{from:'תנועת הרוח', to:'תנועת הטורבינה', a:'pass',
+      say:'אני האנרגיה של הרוח. דחפתי את הכנפיים, והן התחילו להסתובב.',
+      why:'גם לפני וגם אחרי זו אנרגיית תנועה. היא רק עברה מהרוח לכנפי הטורבינה.'}].concat(CORE_HOPS),
+    pc:[
+      {t:'לא מזהמת את האוויר בעשן', a:'pro'},
+      {t:'הרוח לא נגמרת כשמשתמשים בה', a:'pro'},
+      {t:'צריך הרבה טורבינות על שטח גדול מאוד', a:'con'},
+      {t:'עושה רעש ועלולה לפגוע בציפורים ובנוף', a:'con'},
+      {t:'עובדת רק במקום שבו נושבת רוח חזקה וקבועה', a:'con'}
+    ],
+    renewable:true, renWhy:'הרוח לא נגמרת כשמשתמשים בה, לכן היא מקור אנרגיה מתחדש.', pollutes:'לא'
+  },
+  hydro:{
+    id:'hydro', name:'תחנה הידרואלקטרית', short:'מים נופלים מסכר', sub:'הידרו = מים, אלקטרו = חשמל',
+    info:['על נהר גדול בונים סכר, ואוגרים מאחוריו הרבה מאוד מים.','המים נופלים מהמאגר ומסובבים טורבינות שנמצאות למרגלות הסכר. הטורבינות מסובבות מחולל.'],
+    israel:'בישראל כמעט אין תחנות כאלה, כי אין בה נהרות עם הרבה מים. התחנה הראשונה בארץ הוקמה בנהריים ב־1931 והיא כבר לא פעילה. מאז 1991 פועלת תחנה קטנה על הירדן, ליד גשר בנות יעקב.',
+    mover:'מים נופלים', tableMover:'מים נופלים',
+    distract:{'פחם':'בתחנה הזו לא שורפים דלק. מה נופל מהסכר?','מעבה':'מעבה הופך קיטור בחזרה למים. הוא שייך לתחנת קיטור.'},
+    hops:[
+      {from:'גובה המים במאגר', to:'תנועת המים', a:'change',
+       say:'חיכיתי במאגר, גבוה מעל הטורבינה. כשפתחו את השער, נפלתי למטה בכוח.',
+       why:'אנרגיית גובה ואנרגיית תנועה הן שני סוגים שונים. אנרגיית הגובה הפכה לאנרגיית תנועה.'},
+      {from:'תנועת המים', to:'תנועת הטורבינה', a:'pass',
+       say:'פגעתי בכנפי הטורבינה וסובבתי אותה.',
+       why:'לפני ואחרי זו אנרגיית תנועה. היא עברה מהמים לטורבינה.'}
+    ].concat(CORE_HOPS),
+    pc:[
+      {t:'כמעט לא מזהמת את הסביבה', a:'pro'},
+      {t:'המים מתחדשים בזכות מחזור המים בטבע', a:'pro'},
+      {t:'צריך נהר עם הרבה מים ומאגר גדול', a:'con'},
+      {t:'הבנייה עלולה לפגוע בנוף הטבעי', a:'con'}
+    ],
+    renewable:true, renWhy:'בזכות מחזור המים בטבע, המים חוזרים שוב ושוב. לכן זה מקור מתחדש.', pollutes:'כמעט לא'
+  },
+  coal:{
+    id:'coal', name:'תחנה פחמית־קיטורית', short:'שורפים פחם ומרתיחים מים',
+    info:['שורפים פחם בתא שריפה שמוקף בצינורות מים. המים מתחממים והופכים לקיטור.','הקיטור זורם בכוח ומסובב את הטורבינה. אחר כך מקררים אותו במעבה, והוא חוזר להיות מים לשימוש חוזר.'],
+    israel:'רוב תחנות החשמל הגדולות בישראל הן תחנות קיטור, למשל בחדרה. הן תמיד ליד הים, כי צריך מים כדי לקרר את הקיטור.',
+    mover:'קיטור', tableMover:'קיטור',
+    distract:{'פחם':'הפחם לא מסובב את הטורבינה בעצמו. הוא מחמם מים. מה יוצא מהמים החמים?','סכר':'סכר שייך לתחנה שעובדת עם מים נופלים.'},
+    hops:[
+      {from:'אנרגיה כימית בפחם', to:'חום', a:'change',
+       say:'הייתי שמורה בתוך הפחם. כששרפו אותו, השתחררתי בתור חום.',
+       why:'אנרגיה כימית וחום הם שני סוגים שונים, לכן האנרגיה הפכה.'},
+      {from:'חום', to:'תנועת הקיטור', a:'change',
+       say:'חיממתי את המים שבצינורות. הם רתחו והפכו לקיטור שזורם בכוח.',
+       why:'חום ותנועה הם סוגים שונים. החום הפך לאנרגיית התנועה של הקיטור.'},
+      {from:'תנועת הקיטור', to:'תנועת הטורבינה', a:'pass',
+       say:'הקיטור פגע בכנפי הטורבינה וסובב אותה.',
+       why:'לפני ואחרי זו אנרגיית תנועה. היא עברה מהקיטור לטורבינה.'}
+    ].concat(CORE_HOPS),
+    pc:[
+      {t:'אפשר להפיק חשמל בכל שעה, בלי לחכות לרוח', a:'pro'},
+      {t:'לא צריך נהר גדול, ולכן היא מתאימה לישראל', a:'pro'},
+      {t:'השריפה פולטת עשן, גזים, פיח ואפר', a:'con'},
+      {t:'הפחם הוא מקור מתכלה ועלול להיגמר', a:'con'},
+      {t:'מים חמים שחוזרים לים עלולים לפגוע ביצורים חיים', a:'con'}
+    ],
+    io:[
+      {t:'מים', a:'in'},
+      {t:'פחם אבן', a:'in'},
+      {t:'אוויר', a:'in'},
+      {t:'אנרגיה חשמלית', a:'good'},
+      {t:'עשן ופיח', a:'bad'},
+      {t:'גזים, כמו פחמן דו־חמצני', a:'bad'},
+      {t:'אפר', a:'bad'}
+    ],
+    renewable:false, renWhy:'כמות הפחם בטבע מוגבלת, והוא לא נוצר מחדש. לכן זה מקור מתכלה.', pollutes:'כן'
+  },
+  gas:{
+    id:'gas', name:'טורבינת גז', short:'גזים חמים מבעירה',
+    info:['שואבים אוויר ושורפים איתו סולר או גז טבעי.','גזי השריפה החמים יוצאים בכוח ומסובבים את הטורבינה, והטורבינה מסובבת את המחולל.'],
+    israel:'בישראל יש טורבינות גז גם רחוק מהים, למשל באתר חגית ליד יוקנעם ובאלון תבור. הן עוזרות לדאוג שתמיד יהיה חשמל.',
+    mover:'גזי שריפה', tableMover:'גזי שריפה',
+    distract:{'רוח':'בתחנה הזו לא מחכים לרוח. מה יוצא כששורפים דלק?','מעבה':'בטורבינת גז אין קיטור, ולכן אין בה מעבה.'},
+    hops:[
+      {from:'אנרגיה כימית בדלק', to:'תנועת גזי השריפה', a:'change',
+       say:'הייתי שמורה בתוך הגז הטבעי. כששרפו אותו, הפכתי לגזים חמים שזורמים בכוח.',
+       why:'אנרגיה כימית ואנרגיית תנועה הן שני סוגים שונים, לכן האנרגיה הפכה.'},
+      {from:'תנועת גזי השריפה', to:'תנועת הטורבינה', a:'pass',
+       say:'הגזים החמים דחפו את כנפי הטורבינה וסובבו אותה.',
+       why:'לפני ואחרי זו אנרגיית תנועה. היא עברה מהגזים לטורבינה.'}
+    ].concat(CORE_HOPS),
+    pc:[
+      {t:'אפשר לבנות אותה גם רחוק מהים', a:'pro'},
+      {t:'עוזרת שתמיד תהיה אספקת חשמל סדירה', a:'pro'},
+      {t:'שורפים דלק, שהוא מקור מתכלה', a:'con'},
+      {t:'גזי הפליטה מזהמים את האוויר', a:'con'}
+    ],
+    renewable:false, renWhy:'גז טבעי וסולר הם חומרי דלק. כמותם בטבע מוגבלת, לכן הם מקור מתכלה.', pollutes:'כן'
+  }
+};
+
+const PRED = [
+  {t:'כולן שורפות דלק', why:'הסתכלו בלוח: בטורבינת רוח ובתחנה ההידרואלקטרית לא שורפים כלום.'},
+  {t:'בכולן משהו מסובב טורבינה, והטורבינה מסובבת מחולל', ok:true},
+  {t:'כולן חייבות להיות ליד הים', why:'טורבינות רוח עומדות ברמת הגולן ובערבה, וטורבינות גז באתר חגית, רחוק מהים.'},
+  {t:'כולן לא מזהמות את הסביבה', why:'בלוח רשום שתחנות פחם וגז מזהמות.'}
+];
+
+const STEP_NAMES = {intro:'הכירו', chain:'בנו את השרשרת', journey:'מסע האנרגיה', pc:'יתרון או חיסרון', io:'קלט ופלט', ren:'מתחדש או מתכלה'};
+function stepsOf(id){ return id==='coal' ? ['intro','chain','journey','pc','io','ren'] : ['intro','chain','journey','pc','ren']; }
+
+function load(){ try{ const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+const fresh = () => ({pred:null, done:{}, secret:false, israel:false, earth:false});
+let st = Object.assign(fresh(), load() || {});
+let ui = {screen:'home'};
+
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const doneCount = () => ORDER.filter(id => st.done[id]).length;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- schematic ---------- */
+function schematic(id, spin){
+  const c = `var(--c-${id})`;
+  const src = {
+    wind:`<g fill="none" stroke-width="3" stroke-linecap="round" style="stroke:${c}">
+        <path d="M352 52 q-12 -9 -24 0 t-24 0 t-24 0"/>
+        <path d="M352 80 q-12 -9 -24 0 t-24 0 t-24 0 t-24 0 t-24 0" marker-end="url(#ah)"/>
+        <path d="M352 108 q-12 -9 -24 0 t-24 0 t-24 0"/></g>
+        <text x="318" y="138" text-anchor="middle">רוח</text>`,
+    hydro:`<rect x="314" y="44" width="44" height="86" rx="2" style="fill:${c};opacity:.3"/>
+        <path d="M300 30 L314 30 L324 130 L290 130 Z" style="fill:var(--line);stroke:var(--muted)" stroke-width="1.5"/>
+        <path d="M300 46 C 272 50, 250 70, 214 86" fill="none" stroke-width="5" stroke-linecap="round" style="stroke:${c}" marker-end="url(#ah)"/>
+        <text x="336" y="24" text-anchor="middle">מאגר</text>
+        <text x="306" y="146" text-anchor="middle">סכר</text>
+        <text x="250" y="110" text-anchor="middle">מים נופלים</text>`,
+    coal:`<rect x="330" y="16" width="12" height="44" style="fill:var(--line);stroke:var(--muted)" stroke-width="1.5"/>
+        <circle cx="336" cy="9" r="4" style="fill:var(--muted);opacity:.5"/><circle cx="345" cy="5" r="3" style="fill:var(--muted);opacity:.4"/>
+        <rect x="288" y="60" width="64" height="70" rx="4" fill="none" stroke-width="3" style="stroke:${c}"/>
+        <path d="M320 122 c-12 -10 -5 -24 0 -34 c5 10 12 24 0 34 z" style="fill:var(--flame)"/>
+        <path d="M288 78 q-8 -9 -16 0 t-16 0 t-16 0 t-16 0 t-12 0" fill="none" stroke-width="3" stroke-linecap="round" style="stroke:${c}" marker-end="url(#ah)"/>
+        <text x="250" y="66" text-anchor="middle">קיטור</text>
+        <text x="320" y="146" text-anchor="middle">דוד שריפה</text>`,
+    gas:`<rect x="258" y="58" width="58" height="44" rx="10" fill="none" stroke-width="3" style="stroke:${c}"/>
+        <path d="M287 96 c-10 -8 -4 -20 0 -28 c4 8 10 20 0 28 z" style="fill:var(--flame)"/>
+        <line x1="358" y1="80" x2="324" y2="80" stroke-width="3" style="stroke:var(--muted)" marker-end="url(#ah)"/>
+        <line x1="287" y1="20" x2="287" y2="50" stroke-width="3" style="stroke:var(--muted)" marker-end="url(#ah)"/>
+        <path d="M258 80 q-7 -8 -14 0 t-14 0 t-14 0" fill="none" stroke-width="3" stroke-linecap="round" style="stroke:${c}" marker-end="url(#ah)"/>
+        <text x="342" y="70" text-anchor="middle">אוויר</text>
+        <text x="312" y="24" text-anchor="middle">דלק</text>
+        <text x="232" y="118" text-anchor="middle">גזים חמים</text>`
+  }[id];
+  return `<svg viewBox="0 0 370 152" role="img" aria-label="תרשים של ${S[id].name}" class="${spin?'spinning':''}">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--muted)"/></marker></defs>
+    ${src}
+    <g class="rotor">
+      <circle cx="175" cy="80" r="25" stroke-width="3" style="fill:var(--volt-soft);stroke:var(--volt)"/>
+      <path d="M175 57 L175 103 M152 80 L198 80 M159 64 L191 96 M191 64 L159 96" stroke-width="3" style="stroke:var(--volt)"/>
+      <circle cx="175" cy="80" r="5" style="fill:var(--ink)"/>
+    </g>
+    <line x1="150" y1="80" x2="128" y2="80" stroke-width="5" style="stroke:var(--ink)"/>
+    <rect x="78" y="58" width="50" height="44" rx="6" stroke-width="3" style="fill:var(--volt-soft);stroke:var(--volt)"/>
+    <path d="M86 80 q5 -10 10 0 t10 0 t10 0 t8 0" fill="none" stroke-width="2.5" style="stroke:var(--ink)"/>
+    <line x1="78" y1="80" x2="58" y2="80" stroke-width="3" style="stroke:var(--ink)"/>
+    <path d="M46 52 L30 84 L42 84 L36 108 L56 74 L44 74 L52 52 Z" style="fill:var(--volt);stroke:var(--ink)" stroke-width="1.5"/>
+    <text x="175" y="128" text-anchor="middle">טורבינה</text>
+    <text x="103" y="128" text-anchor="middle">מחולל</text>
+    <text x="42" y="128" text-anchor="middle">חשמל</text>
+  </svg>`;
+}
+
+/* ---------- discovery board ---------- */
+function board(freshId){
+  const rows = ORDER.map(id => {
+    const s = S[id], d = st.done[id];
+    const q = '<span class="unk">?</span>';
+    return `<tr class="${freshId===id?'fresh':''}" style="--c:var(--c-${id})">
+      <td class="nm">${s.name}</td>
+      <td data-l="מסובב את הטורבינה:">${d ? s.tableMover : q}</td>
+      <td data-l="ואז:">${d ? '<span class="vpill">טורבינה ← מחולל ← חשמל</span>' : q}</td>
+      <td data-l="מקור:">${d ? (s.renewable ? 'מתחדש' : 'מתכלה') : q}</td>
+      <td data-l="מזהמת?">${d ? s.pollutes : q}</td></tr>`;
+  }).join('');
+  return `<div class="tbl-wrap"><table class="board">
+    <thead><tr><th>תחנה</th><th>מה מסובב את הטורבינה?</th><th>ואז…</th><th>מקור האנרגיה</th><th>מזהמת?</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+
+/* ---------- screens ---------- */
+function homeV(){
+  const n = doneCount();
+  let pred;
+  if(!st.pred && st.pred!==0){
+    pred = `<section class="panel">
+      <h2>לפני שמתחילים: מה תנחשו?</h2>
+      <p>יש תחנות חשמל שעובדות עם רוח, עם מים, עם פחם ועם גז. מה לדעתכם משותף לכולן?</p>
+      <div class="opts">${PRED.map((p,i)=>`<button class="opt" data-act="pred" data-i="${i}">${p.t}</button>`).join('')}</div>
+      <p class="small muted" style="margin-top:12px">אין כאן תשובה נכונה עדיין. נשמור את הניחוש ונבדוק אותו בסוף.</p>
+    </section>`;
+  } else {
+    pred = `<p class="note small">הניחוש שלכם: <strong>${PRED[st.pred].t}</strong>. נבדוק אותו אחרי ארבע התחנות.</p>`;
+  }
+  const locked = st.pred===null || st.pred===undefined;
+  const cards = ORDER.map((id,i) => {
+    const s = S[id];
+    return `<button class="card" style="--c:var(--c-${id})" data-act="open" data-v="${id}" ${locked?'disabled':''}>
+      <span class="n">${s.name}</span><span class="s">${s.short}</span>
+      ${st.done[id] ? '<span class="done">✓ נמצא בלוח</span>' : ''}</button>`;
+  }).join('');
+  const stages = [
+    {k:'secret', t:'הסוד המשותף', s: n<4 ? `נפתח אחרי ארבע התחנות (${n}/4)` : (st.secret?'✓ גיליתם':'מוכן לגילוי'), on:n===4},
+    {k:'israel', t:'ומה קורה בישראל?', s: st.israel?'✓ הושלם':'נפתח אחרי הסוד', on:st.secret},
+    {k:'earth', t:'שומרים על כדור הארץ', s: st.earth?'✓ הושלם':'נפתח אחרי ישראל', on:st.israel}
+  ].map(x => `<button class="stage" data-act="go" data-v="${x.k}" ${x.on?'':'disabled'}><span class="t">${x.t}</span><span class="st">${x.s}</span></button>`).join('');
+
+  return `<section class="hero">
+      <h1>איך מפיקים חשמל?</h1>
+      <p class="lead">ארבע תחנות כוח שונות מאוד. בכל אחת תבנו את שרשרת החשמל ותעקבו אחרי האנרגיה. בסוף תגלו מה משותף לכולן.</p>
+    </section>
+    ${pred}
+    <section class="panel">
+      <h2>ארבע התחנות</h2>
+      <p class="muted small">אפשר להתחיל מכל תחנה. כל תחנה שתסיימו תוסיף שורה ללוח הגילויים.</p>
+      <div class="grid4">${cards}</div>
+    </section>
+    <section class="panel" id="board">
+      <h2>לוח הגילויים</h2>
+      <p class="muted small">מלאו את הלוח, ואז הסתכלו טוב: מה חוזר בכל השורות?</p>
+      ${board(ui.flash)}
+    </section>
+    <section>${stages}</section>
+    ${resetV()}`;
+}
+
+function resetV(){
+  if(ui.confirmReset) return `<p class="small" style="margin-top:24px">כל ההתקדמות תימחק. להתחיל מחדש?
+    <span class="actions"><button class="btn" data-act="resetYes">כן, למחוק הכול</button><button class="btn" data-act="resetNo">ביטול</button></span></p>`;
+  return `<p style="margin-top:24px"><button class="btn small" data-act="reset">להתחיל מחדש</button></p>`;
+}
+
+function stationV(){
+  const s = S[ui.sid], steps = stepsOf(ui.sid), step = steps[ui.step];
+  const stepper = `<ol class="stepper" aria-label="שלבים">${steps.map((k,i)=>`<li class="${i===ui.step?'cur':(i<ui.step?'past':'')}" ${i===ui.step?'aria-current="step"':''}>${i+1}. ${STEP_NAMES[k]}</li>`).join('')}</ol>`;
+  const body = {intro:introV, chain:chainV, journey:journeyV, pc:pcV, io:ioV, ren:renV}[step](s);
+  return `<section class="panel" style="--c:var(--c-${s.id})">
+    <div class="st-head"><span class="dot" aria-hidden="true"></span><h2>${s.name}</h2></div>
+    ${s.sub?`<p class="muted small" style="margin:0">${s.sub}</p>`:''}
+    ${stepper}${body}</section>`;
+}
+
+function introV(s){
+  return `<figure class="fig">${schematic(s.id,false)}</figure>
+    ${s.info.map(p=>`<p>${p}</p>`).join('')}
+    <div class="note"><strong>ובישראל?</strong> ${s.israel}</div>
+    <div class="actions"><button class="btn primary" data-act="next">לבנות את השרשרת</button></div>`;
+}
+
+function chainV(s){
+  const slots = ui.slots.map((v,i) => {
+    let cls = v ? 'filled' : '';
+    if(ui.marks[i]) cls += ' ' + ui.marks[i];
+    if(ui.chainOk && i>0) cls = 'filled volt';
+    const lbl = v ? esc(v) : `<span class="ph">${i===0?'מה מתחיל?':i===3?'מה יוצא בסוף?':'?'}</span>`;
+    return (i ? '<span class="arr" aria-hidden="true">←</span>' : '') +
+      `<button class="slot ${cls}" data-act="slot" data-i="${i}" ${ui.chainOk||!v?'disabled':''} aria-label="מקום ${i+1}: ${v?esc(v):'ריק'}">${lbl}</button>`;
+  }).join('');
+  const pool = ui.pool.map((v,i) => `<button class="chip" data-act="chip" data-i="${i}" ${ui.slots.includes(v)||ui.chainOk?'disabled':''}>${esc(v)}</button>`).join('');
+  const full = ui.slots.every(Boolean);
+  return `<p>מה מסובב את מה? הקישו על הכרטיסים לפי הסדר, מהדבר שמתחיל את הכול ועד החשמל. לחיצה על כרטיס בשרשרת מחזירה אותו.</p>
+    <div class="chain">${slots}</div>
+    ${ui.chainOk ? '' : `<div class="pool" aria-label="כרטיסים">${pool}</div>`}
+    ${ui.chainMsg ? `<div class="msg ${ui.chainOk?'ok':'bad'}">${ui.chainMsg}</div>` : ''}
+    ${ui.chainOk ? `<figure class="fig">${schematic(s.id,true)}</figure>` : ''}
+    <div class="actions">${ui.chainOk
+      ? '<button class="btn primary" data-act="next">לצאת למסע של האנרגיה</button>'
+      : `<button class="btn primary" data-act="check" ${full?'':'disabled'}>לבדוק</button>`}</div>`;
+}
+
+function journeyV(s){
+  const defs = `<div class="def small">
+    <div><span class="tag pass">עברה</span> אותו סוג אנרגיה עובר מחפץ אחד לחפץ אחר. למשל: תנועה ← תנועה.</div>
+    <div><span class="tag change">הפכה</span> האנרגיה משנה את הסוג שלה. למשל: תנועה ← חשמל.</div></div>`;
+  let html = `<p>עכשיו אתם האנרגיה. בכל מעבר החליטו: עברתם הלאה, או הפכתם לסוג אחר?</p>${defs}`;
+  s.hops.forEach((h,i) => {
+    if(i > ui.hop) return;
+    const ft = `<div class="ft"><span class="e">${h.from}</span><span aria-hidden="true">←</span><span class="e">${h.to}</span></div>`;
+    if(i < ui.hop){
+      html += `<div class="hop">${ft}<span class="tag ${h.a}">${h.a==='pass'?'עברה':'הפכה'}</span><p class="why">${h.why}</p></div>`;
+    } else {
+      const hint = ui.hopWrong ? `<div class="msg bad">${h.a==='change'
+        ? 'לא בדיוק. בדקו: האם סוג האנרגיה בהתחלה ובסוף הוא אותו סוג?'
+        : 'לא בדיוק. שימו לב: לפני ואחרי זו אותה אנרגיה, היא רק נמצאת בחפץ אחר.'}</div>` : '';
+      html += `<div class="hop cur"><p class="say">${h.say}</p>${ft}
+        <p style="margin-bottom:8px"><strong>האנרגיה עברה או הפכה?</strong></p>
+        <div class="two"><button class="btn" data-act="hop" data-v="pass">עברה</button><button class="btn" data-act="hop" data-v="change">הפכה</button></div>${hint}</div>`;
+    }
+  });
+  if(ui.hop >= s.hops.length){
+    const others = ORDER.filter(id => st.done[id] && id!==s.id).length;
+    html += `<div class="msg ok">הגעתם לשקע! ${others
+      ? 'השוו לתחנות הקודמות: אילו מעברים חוזרים בסוף המסע בכל פעם?'
+      : 'זכרו את שני המעברים האחרונים. נפגוש אותם שוב.'}</div>
+      <div class="actions"><button class="btn primary" data-act="next">להמשיך</button></div>`;
+  }
+  return html;
+}
+
+function sortRows(items, store, opts, kind){
+  return items.map((it,i) => {
+    const v = store[i];
+    const btns = opts.map(o => {
+      let cls = '';
+      if(v===o.v) cls = v===it.a ? 'ok' : 'bad';
+      return `<button class="${cls}" data-act="${kind}" data-i="${i}" data-v="${o.v}" aria-pressed="${v===o.v}">${o.t}</button>`;
+    }).join('');
+    return `<div class="row"><div class="t">${it.t}</div><div class="seg">${btns}</div>${v && v!==it.a ? '<div class="hint">חשבו שוב ונסו תשובה אחרת.</div>' : ''}</div>`;
+  }).join('');
+}
+
+function pcV(s){
+  const all = s.pc.every((it,i) => ui.pc[i]===it.a);
+  return `<p>לכל תחנה יש צדדים טובים וצדדים פחות טובים. מיינו כל משפט.</p>
+    ${sortRows(s.pc, ui.pc, [{v:'pro',t:'יתרון'},{v:'con',t:'חיסרון'}], 'pc')}
+    <div class="actions"><button class="btn primary" data-act="next" ${all?'':'disabled'}>להמשיך</button></div>`;
+}
+
+function ioV(s){
+  const all = s.io.every((it,i) => ui.io[i]===it.a);
+  return `<p>תחנת חשמל היא <strong>מערכת טכנולוגית</strong>. נכנסים אליה <strong>קלטים</strong> ויוצאים ממנה <strong>פלטים</strong>. חלק מהפלטים רצויים, וחלק לא רצויים.</p>
+    ${sortRows(s.io, ui.io, [{v:'in',t:'קלט'},{v:'good',t:'פלט רצוי'},{v:'bad',t:'פלט לא רצוי'}], 'io')}
+    ${all ? '<div class="msg info">העשן, הגזים, הפיח והאפר נקראים <strong>תוצרי לוואי</strong>. הם הפלטים הלא רצויים של התחנה.</div>' : ''}
+    <div class="actions"><button class="btn primary" data-act="next" ${all?'':'disabled'}>להמשיך</button></div>`;
+}
+
+function renV(s){
+  const ok = ui.ren && ((ui.ren==='ren') === s.renewable);
+  const optCls = v => ui.ren===v ? (ok ? 'ok' : 'bad') : '';
+  return `<p><strong>מקור האנרגיה בתחנה הזו הוא:</strong></p>
+    <div class="two">
+      <button class="btn ${optCls('ren')}" data-act="ren" data-v="ren" ${ok?'disabled':''}>מתחדש (לא נגמר)</button>
+      <button class="btn ${optCls('dep')}" data-act="ren" data-v="dep" ${ok?'disabled':''}>מתכלה (עלול להיגמר)</button>
+    </div>
+    ${ui.ren && !ok ? '<div class="msg bad">לא בדיוק. האם אפשר להשתמש במקור הזה שוב ושוב בלי שייגמר?</div>' : ''}
+    ${ok ? `<div class="msg ok">${s.renWhy}</div>
+      <p>זו השורה שתיכנס ללוח הגילויים:</p>
+      <div class="tbl-wrap"><table class="board"><tbody><tr style="--c:var(--c-${s.id})"><td class="nm">${s.name}</td><td data-l="מסובב את הטורבינה:">${s.tableMover}</td><td data-l="ואז:"><span class="vpill">טורבינה ← מחולל ← חשמל</span></td><td data-l="מקור:">${s.renewable?'מתחדש':'מתכלה'}</td><td data-l="מזהמת?">${s.pollutes}</td></tr></tbody></table></div>
+      <div class="actions"><button class="btn primary" data-act="finish">להוסיף ללוח</button></div>` : ''}`;
+}
+
+function secretV(){
+  const q1 = ui.q1, q1ok = q1!==undefined && PRED[q1].ok;
+  const opts1 = PRED.map((p,i) => {
+    let cls = ''; if(q1===i) cls = p.ok ? 'ok' : 'bad';
+    return `<button class="opt ${cls}" data-act="q1" data-i="${i}" ${q1ok?'disabled':''}>${p.t}</button>`;
+  }).join('');
+  let after = '';
+  if(q1!==undefined && !q1ok) after = `<div class="msg bad">${PRED[q1].why}</div>`;
+  if(q1ok){
+    after = `<div class="msg ok">${st.pred===1 ? 'ניחשתם נכון כבר בהתחלה, ועכשיו יש לכם גם הוכחה מהלוח!' : `בהתחלה ניחשתם: ${PRED[st.pred].t}. עכשיו הלוח הראה לכם משהו אחר.`}</div>`;
+    const Q2 = [{t:'מה שמסובב את הטורבינה', ok:true},{t:'הסוג של החשמל שיוצא בסוף', why:'בכל התחנות יוצא אותו חשמל, שמגיע אליכם הביתה.'},{t:'מה שקורה בתוך המחולל', why:'בכל התחנות המחולל עושה אותו דבר: הופך תנועה לחשמל.'}];
+    const q2 = ui.q2, q2ok = q2!==undefined && Q2[q2].ok;
+    after += `<h3 style="margin-top:18px">אז במה התחנות בכל זאת שונות?</h3>
+      <div class="opts">${Q2.map((p,i)=>{let c='';if(q2===i)c=p.ok?'ok':'bad';return `<button class="opt ${c}" data-act="q2" data-i="${i}" ${q2ok?'disabled':''}>${p.t}</button>`;}).join('')}</div>
+      ${q2!==undefined && !q2ok ? `<div class="msg bad">${Q2[q2].why}</div>` : ''}`;
+    if(q2ok){
+      after += `<div class="panel" style="margin-top:16px;border:2px solid var(--volt)">
+        <h3>הסוד של כל תחנות החשמל</h3>
+        <div class="big-chain">
+          <span class="lnk">משהו שזז<br><span class="small muted">רוח, מים, קיטור או גזים</span></span>
+          <span class="via"><b>←</b>עברה</span><span class="lnk v">טורבינה</span>
+          <span class="via"><b>←</b>עברה</span><span class="lnk v">מחולל</span>
+          <span class="via"><b>←</b>הפכה</span><span class="lnk v">חשמל</span>
+        </div>
+        <p>החלק הצהוב זהה בכל התחנות. ההבדל היחיד הוא <strong>מה מסובב את הטורבינה</strong>, ומזה נובעים היתרונות והחסרונות של כל תחנה.</p>
+        <div class="actions"><button class="btn primary" data-act="doneSecret">להמשיך לישראל</button></div></div>`;
+    }
+  }
+  return `<section class="panel"><h2>הסוד המשותף</h2>
+    <p>מילאתם את כל הלוח. הסתכלו עליו טוב.</p>${board()}
+    <h3 style="margin-top:18px">מה משותף לכל ארבע התחנות?</h3>
+    <div class="opts">${opts1}</div>${after}</section>`;
+}
+
+const ISR = [
+  {t:'אין בישראל נהרות עם הרבה מים', ok:true},
+  {t:'לא בכל מקום בארץ נושבת רוח חזקה וקבועה', ok:true},
+  {t:'תחנות פחם לא מזהמות את הסביבה', why:'הן כן מזהמות. בדקו בלוח.'},
+  {t:'הפחם בטבע אף פעם לא ייגמר', why:'פחם הוא מקור מתכלה.'}
+];
+function israelV(){
+  const sel = ui.sel || [];
+  const checked = ui.checked;
+  const allOk = checked && ISR.every((o,i) => !!o.ok === sel.includes(i));
+  const opts = ISR.map((o,i) => {
+    const on = sel.includes(i);
+    let cls = on ? 'sel' : '';
+    if(checked){ if(on) cls = o.ok ? 'ok' : 'bad'; }
+    return `<button class="opt ${cls}" data-act="isr" data-i="${i}" aria-pressed="${on}" ${allOk?'disabled':''}><span class="box" aria-hidden="true">${on?'✓':''}</span>${o.t}</button>`;
+  }).join('');
+  let fb = '';
+  if(checked && !allOk){
+    const wrongPick = ISR.find((o,i) => sel.includes(i) && !o.ok);
+    fb = `<div class="msg bad">${wrongPick ? wrongPick.why + ' ' : ''}${ISR.some((o,i)=>o.ok && !sel.includes(i)) ? 'חסרה עוד סיבה נכונה.' : ''}</div>`;
+  }
+  return `<section class="panel"><h2>ומה קורה בישראל?</h2>
+    <p>רוב תחנות החשמל הגדולות בישראל פועלות בעזרת קיטור, שנוצר מחימום מים בחומרי דלק: פחם, מזוט וגז. למה דווקא הן ולא רוח או מים?</p>
+    <p class="muted small">בחרו את כל הסיבות הנכונות.</p>
+    <div class="opts">${opts}</div>${fb}
+    <div class="actions">${allOk
+      ? '<div class="msg ok" style="width:100%">נכון. אלה בדיוק החסרונות שמצאתם בתחנות הרוח והמים. לכן בישראל שורפים בעיקר דלק, ויש לזה מחיר.</div><button class="btn primary" data-act="doneIsrael">להמשיך</button>'
+      : `<button class="btn primary" data-act="isrCheck" ${sel.length?'':'disabled'}>לבדוק</button>`}</div></section>`;
+}
+
+const MATCH = [
+  {t:'ארובות גבוהות עם מסננים', a:0},
+  {t:'דלק איכותי', a:1},
+  {t:'תחנות ניטור', a:2},
+  {t:'חיסכון בחשמל', a:3}
+];
+const MATCH_OPTS = ['מפזרות את המזהמים גבוה באוויר ומסננות את העשן','נפלטים ממנו פחות מזהמים','מודדות שהזיהום לא עובר את המותר','צריך לשרוף פחות דלק'];
+const SAVE = [
+  {t:'לכבות את האור כשיוצאים מהחדר', ok:true},
+  {t:'לסגור חלונות ודלתות כשהמזגן דולק', ok:true},
+  {t:'לכוון את המזגן ל־16 מעלות בקיץ', why:'מזגן קר מדי צורך הרבה חשמל. ממליצים בערך על 24 עד 25 מעלות בקיץ.'},
+  {t:'לתלות כביסה על חבל במקום להשתמש במייבש', ok:true},
+  {t:'להשאיר טלוויזיה דולקת ברקע', why:'טלוויזיה שאף אחד לא צופה בה צורכת חשמל לחינם.'},
+  {t:'לכבות מחשב ומסך כשלא משתמשים בהם', ok:true}
+];
+const LINK = [
+  {t:'פחות חשמל, שורפים פחות דלק, ולכן יש פחות זיהום', ok:true},
+  {t:'אין קשר, החשמל מגיע מהשקע ולא מתחנה', why:'החשמל בשקע מגיע מתחנות כוח, ורובן בישראל שורפות דלק.'},
+  {t:'חיסכון בחשמל גורם ליותר רוח', why:'הרוח לא תלויה בנו. חשבו על הדלק שנשרף בתחנה.'}
+];
+function earthV(){
+  if(!ui.match) ui.match = {};
+  if(!ui.saveSel) ui.saveSel = [];
+  if(!ui.matchOrder) ui.matchOrder = shuffle(MATCH_OPTS.map((_,i)=>i));
+  const matchOk = MATCH.every((m,i) => ui.match[i]===m.a);
+  const rows = MATCH.map((m,i) => {
+    const v = ui.match[i];
+    const cls = v===undefined ? '' : (v===m.a ? 'ok' : 'bad');
+    return `<div class="row"><label class="t" for="m${i}"><strong>${m.t}</strong></label>
+      <select id="m${i}" class="${cls}" data-sel="${i}"><option value="">בחרו איך זה עוזר…</option>
+      ${ui.matchOrder.map(o=>`<option value="${o}" ${v===o?'selected':''}>${MATCH_OPTS[o]}</option>`).join('')}</select></div>`;
+  }).join('');
+
+  let part2 = '';
+  if(matchOk){
+    const sel = ui.saveSel, ch = ui.saveChecked;
+    const saveOk = ch && SAVE.every((o,i) => !!o.ok === sel.includes(i));
+    const opts = SAVE.map((o,i) => {
+      const on = sel.includes(i);
+      let cls = on ? 'sel' : '';
+      if(ch && on) cls = o.ok ? 'ok' : 'bad';
+      return `<button class="opt ${cls}" data-act="sv" data-i="${i}" aria-pressed="${on}" ${saveOk?'disabled':''}><span class="box" aria-hidden="true">${on?'✓':''}</span>${o.t}</button>`;
+    }).join('');
+    let fb = '';
+    if(ch && !saveOk){
+      const w = SAVE.find((o,i) => sel.includes(i) && !o.ok);
+      fb = `<div class="msg bad">${w ? w.why + ' ' : ''}${SAVE.some((o,i)=>o.ok && !sel.includes(i)) ? 'יש עוד דרכים טובות ברשימה.' : ''}</div>`;
+    }
+    part2 = `<section class="panel"><h2>גם אנחנו יכולים להשפיע</h2>
+      <p>אילו מהדברים האלה חוסכים בחשמל בבית או בבית הספר? בחרו את כולם.</p>
+      <div class="opts">${opts}</div>${fb}
+      ${saveOk ? '' : `<div class="actions"><button class="btn primary" data-act="svCheck" ${sel.length?'':'disabled'}>לבדוק</button></div>`}</section>`;
+    if(saveOk){
+      const l = ui.link, lok = l!==undefined && LINK[l].ok;
+      part2 += `<section class="panel"><h2>שאלה אחרונה</h2><p>מה הקשר בין חיסכון בחשמל לבין שמירה על הסביבה?</p>
+        <div class="opts">${LINK.map((o,i)=>{let c='';if(l===i)c=o.ok?'ok':'bad';return `<button class="opt ${c}" data-act="link" data-i="${i}" ${lok?'disabled':''}>${o.t}</button>`;}).join('')}</div>
+        ${l!==undefined && !lok ? `<div class="msg bad">${LINK[l].why}</div>` : ''}
+        ${lok ? '<div class="actions"><button class="btn primary" data-act="doneEarth">לסיים</button></div>' : ''}</section>`;
+    }
+  }
+
+  return `<section class="panel"><h2>שומרים על כדור הארץ</h2>
+      <p>רוב החשמל בישראל מגיע משריפת דלק. מה המחיר?</p>
+      <div class="note"><strong>הדלק עלול להיגמר.</strong> פחם, מזוט וגז טבעי הם מקורות מתכלים. הם לא נוצרים מחדש, וכמותם בטבע מוגבלת.</div>
+      <div class="note"><strong>מה יוצא מהארובה?</strong> כששורפים דלק נוצרים תוצרי לוואי: עשן, גזים, פיח ואפר. הם מזהמים את האוויר. אחד הגזים, פחמן דו־חמצני, עלול לגרום להתחממות של כדור הארץ.
+        <dl class="dict"><dt>פיח</dt><dd>חומר מוצק שחור שנוצר בבעירה.</dd><dt>עשן</dt><dd>תערובת של הגזים מהבעירה עם חלקיקי פיח קטנטנים.</dd><dt>אפר</dt><dd>חומר מוצק אפור שנשאר אחרי הבעירה ולא יכול לבעור עוד.</dd></dl></div>
+      <div class="note"><strong>מים חמים לים.</strong> את הקיטור מקררים במים מהים. המים חוזרים לים חמים יותר, וזה עלול לפגוע ביצורים החיים בו.</div>
+    </section>
+    <section class="panel"><h2>אפשר גם אחרת</h2>
+      <p>התאימו לכל פתרון את הדרך שבה הוא עוזר לסביבה.</p>${rows}
+      ${matchOk ? '<div class="msg ok">מצוין! שימו לב לפתרון האחרון: אותו אתם יכולים לעשות בעצמכם.</div>' : ''}
+    </section>${part2}`;
+}
+
+function endV(){
+  return `<section class="panel" style="border:2px solid var(--volt)">
+    <h1>כל הכבוד!</h1>
+    <p>עכשיו אתם יודעים להסביר איך החשמל מגיע לשקע:</p>
+    <div class="big-chain">
+      <span class="lnk">משהו שזז</span><span class="via"><b>←</b>עברה</span>
+      <span class="lnk v">טורבינה</span><span class="via"><b>←</b>עברה</span>
+      <span class="lnk v">מחולל</span><span class="via"><b>←</b>הפכה</span>
+      <span class="lnk v">חשמל</span>
+    </div>
+    <p>רוח ומים הם מקורות מתחדשים ולא מזהמים, אבל בישראל אין מספיק מהם. פחם וגז זמינים, אבל הם מתכלים ומזהמים. ובכל פעם שאתם חוסכים בחשמל, נשרף קצת פחות דלק.</p>
+    <div class="actions"><button class="btn primary" data-act="home">ללוח הגילויים</button></div>
+  </section>`;
+}
+
+/* ---------- render ---------- */
+function progV(){
+  const n = doneCount();
+  return `<span>${n}/4</span>` + ORDER.map(id => `<i class="${st.done[id]?'on':''}" title="${S[id].name}"></i>`).join('');
+}
+function focusKey(el){ return el && el.dataset ? [el.dataset.act||'', el.dataset.i||'', el.dataset.v||'', el.dataset.sel||''].join('|') : null; }
+function render(scrollTop){
+  const fk = focusKey(document.activeElement);
+  const v = {home:homeV, station:stationV, secret:secretV, israel:israelV, earth:earthV, end:endV}[ui.screen]();
+  document.getElementById('app').innerHTML = v;
+  document.getElementById('prog').innerHTML = progV();
+  if(scrollTop) window.scrollTo(0,0);
+  else if(fk && fk!=='|||'){
+    const el = [...document.querySelectorAll('#app [data-act],#app [data-sel]')].find(e => focusKey(e)===fk && !e.disabled);
+    if(el) el.focus({preventScroll:true});
+  }
+}
+
+function openStation(id){
+  const s = S[id];
+  ui = {screen:'station', sid:id, step:0, slots:[null,null,null,null], marks:[null,null,null,null],
+        pool:shuffle([s.mover].concat(CORE, Object.keys(s.distract))), chainOk:false, chainMsg:'',
+        hop:0, hopWrong:null, pc:{}, io:{}, ren:null};
+}
+
+const act = {
+  home(){ ui = {screen:'home'}; render(true); },
+  pred(d){ st.pred = +d.i; save(); render(); },
+  open(d){ openStation(d.v); render(true); },
+  go(d){ ui = {screen:d.v}; render(true); },
+  next(){ ui.step++; render(true); },
+  chip(d){
+    const v = ui.pool[+d.i]; const k = ui.slots.indexOf(null);
+    if(k<0 || ui.slots.includes(v)) return;
+    ui.slots[k] = v; ui.marks = [null,null,null,null]; ui.chainMsg=''; render();
+  },
+  slot(d){ ui.slots[+d.i] = null; ui.marks = [null,null,null,null]; ui.chainMsg=''; render(); },
+  check(){
+    const s = S[ui.sid]; const want = [s.mover].concat(CORE);
+    ui.marks = ui.slots.map((v,i) => v===want[i] ? 'ok' : 'bad');
+    if(ui.marks.every(m => m==='ok')){
+      ui.chainOk = true;
+      const n = ORDER.filter(id => st.done[id] && id!==ui.sid).length;
+      ui.chainMsg = n===0 ? 'מצוין! הטורבינה מסתובבת והחשמל יוצא לדרך.'
+        : n===1 ? 'מצוין! רגע… שלושת הכרטיסים האחרונים מוכרים לכם? בדקו בלוח הגילויים.'
+        : 'שוב טורבינה, מחולל וחשמל. נראה שיש כאן חוק…';
+    } else {
+      const bad = ui.slots.find((v,i) => ui.marks[i]==='bad' && s.distract[v]);
+      ui.chainMsg = (bad ? s.distract[bad] + ' ' : '') + 'הכרטיסים האדומים לא במקום. הקישו עליהם כדי להחזיר אותם, ונסו שוב.';
+    }
+    render();
+  },
+  hop(d){
+    const h = S[ui.sid].hops[ui.hop];
+    if(d.v===h.a){ ui.hop++; ui.hopWrong=null; } else ui.hopWrong=d.v;
+    render();
+  },
+  pc(d){ ui.pc[+d.i] = d.v; render(); },
+  io(d){ ui.io[+d.i] = d.v; render(); },
+  ren(d){ ui.ren = d.v; render(); },
+  finish(){
+    const id = ui.sid; st.done[id] = true; save();
+    ui = {screen:'home', flash:id}; render();
+    const b = document.getElementById('board'); if(b) b.scrollIntoView({block:'start'});
+  },
+  q1(d){ ui.q1 = +d.i; render(); },
+  q2(d){ ui.q2 = +d.i; render(); },
+  doneSecret(){ st.secret = true; save(); ui = {screen:'israel'}; render(true); },
+  isr(d){ const i=+d.i; ui.sel = ui.sel||[]; ui.sel = ui.sel.includes(i) ? ui.sel.filter(x=>x!==i) : ui.sel.concat(i); ui.checked=false; render(); },
+  isrCheck(){ ui.checked = true; render(); },
+  doneIsrael(){ st.israel = true; save(); ui = {screen:'earth'}; render(true); },
+  sv(d){ const i=+d.i; ui.saveSel = ui.saveSel.includes(i) ? ui.saveSel.filter(x=>x!==i) : ui.saveSel.concat(i); ui.saveChecked=false; render(); },
+  svCheck(){ ui.saveChecked = true; render(); },
+  link(d){ ui.link = +d.i; render(); },
+  doneEarth(){ st.earth = true; save(); ui = {screen:'end'}; render(true); },
+  reset(){ ui.confirmReset = true; render(); },
+  resetNo(){ ui.confirmReset = false; render(); },
+  resetYes(){ st = fresh(); save(); ui = {screen:'home'}; render(true); }
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if(!b || b.disabled) return;
+  const f = act[b.dataset.act]; if(f) f(b.dataset);
+});
+document.addEventListener('change', e => {
+  const s = e.target.closest('[data-sel]'); if(!s) return;
+  const i = +s.dataset.sel;
+  if(s.value==='') delete ui.match[i]; else ui.match[i] = +s.value;
+  render();
+});
+
+render(true);
+})();
+</script>
+</body>
+</html>
