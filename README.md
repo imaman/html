@@ -6,4 +6,5 @@ Pages hosted at [imaman.github.io/html](https://imaman.github.io/html/):
 - [חימום למבחן במתמטיקה](https://imaman.github.io/html/math-grade6/) — grade 6 math test warm-up
 - [Math drill sheet](https://imaman.github.io/html/math-drill-sheet/)
 - [הכנתי הרצאה נהדרת. איך זה שהיא לא התקבלה לרברסים?](https://imaman.github.io/html/rs26/why-my-talk-did-not-make-it.html) — Reversim Summit 2026
-- [Science - Electriciy/Energy](https://imaman.github.io/html/science-grade6/) — Science - Electriciy/Energy
+- [Science - Electriciy/Energy - courseware](https://imaman.github.io/html/science-grade6/)
+- [Science - Electriciy/Energy - slide deck](https://imaman.github.io/html/science-grade6/slides.html)
