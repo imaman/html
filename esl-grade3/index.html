@@ -369,7 +369,6 @@
     }
     .cat-input:focus { outline: none; border-color: var(--accent); }
 
-    .cat .svg-pencil { transform: translate(117px, 170px) scale(.6); transition: transform .7s ease-out; }
     #gameBody { position: relative; }
     .btn-green { color: #fff; font-size: 26px; padding: 12px 26px; }
     .btn-green { background: #2fb36d; box-shadow: 0 3px 0 #1f8a51; }
@@ -972,70 +971,113 @@
       return s.length > 2 && s[0] === 'ה' ? s.slice(1) : s;  // "הבית" = "בית"
     }
 
-    // A vertical pencil, 16x70, eraser up and tip at the bottom center (8,70).
-    const PENCIL_PARTS = `
-      <rect x="0.5" y="0" width="15" height="9" rx="3" fill="#ff8fab" stroke="#8a5a2b" stroke-width="1"/>
-      <rect x="0.5" y="8" width="15" height="5" fill="#c9ced6" stroke="#8a5a2b" stroke-width="1"/>
-      <rect x="0.5" y="13" width="15" height="43" fill="#ffc93c" stroke="#8a5a2b" stroke-width="1"/>
-      <path d="M5.5 13v43M10.5 13v43" stroke="#e0a514" stroke-width="1"/>
-      <polygon points="0.5,56 15.5,56 8,70" fill="#f3d2a2" stroke="#8a5a2b" stroke-width="1" stroke-linejoin="round"/>
-      <polygon points="5.2,64.6 10.8,64.6 8,70" fill="#3a3a3a"/>`;
-
+    // A sitting cat, drawn front-on: the calico (light) or the black cat (dark).
+    // Each copy gets its own id prefix, since two cats share the page.
+    let catCount = 0;
     function catSVG(dark) {
-      const GINGER = '#f5a54a', BROWN = '#7a4a2a';
-      const fur = dark ? '#3a3747' : '#fffaf3', edge = dark ? '#1d1b24' : '#b98a5e';
-      const line = dark ? '#b9b4c8' : '#6b4a2a';
-      // Calico patches, clipped to the head and body so they never spill past the outline.
-      const patches = (id, shape, spots) => dark ? '' : `
-        <clipPath id="${id}">${shape}</clipPath>
-        <g clip-path="url(#${id})">${spots}</g>
-        ${shape.replace('/>', ` fill="none" stroke="${edge}" stroke-width="3"/>`)}`;
-      const HEAD = '<circle cx="100" cy="102" r="58"/>', BODY = '<ellipse cx="100" cy="182" rx="56" ry="38"/>';
-      const headPatches = patches('calicoHead', HEAD,
-        `<ellipse cx="64" cy="62" rx="32" ry="26" fill="${GINGER}"/><ellipse cx="146" cy="64" rx="26" ry="22" fill="${BROWN}"/>
-         <ellipse cx="150" cy="140" rx="14" ry="10" fill="${GINGER}"/>`);
-      const bodyPatches = patches('calicoBody', BODY,
-        `<ellipse cx="66" cy="176" rx="26" ry="18" fill="${GINGER}"/><ellipse cx="134" cy="208" rx="22" ry="13" fill="${BROWN}"/>
-         <ellipse cx="88" cy="214" rx="12" ry="8" fill="${BROWN}"/>`);
-      // Big round eyes with warm irises and sparkles keep the black cat friendly.
-      const eyes = dark
-        ? [78, 122].map(x => `<circle cx="${x}" cy="96" r="13" fill="#fff"/><circle cx="${x + 1}" cy="98" r="9" fill="#f2b33d"/>
-            <circle cx="${x + 1}" cy="98" r="5.5" fill="#2b2340"/><circle cx="${x + 4}" cy="94" r="3.2" fill="#fff"/><circle cx="${x - 2}" cy="102" r="1.6" fill="#fff"/>`).join('')
-        : [78, 122].map(x => `<ellipse cx="${x}" cy="96" rx="8" ry="11" fill="#2b2340"/><circle cx="${x + 3}" cy="92" r="3" fill="#fff"/>`).join('');
-      const cheeks = `<ellipse cx="64" cy="118" rx="9" ry="5" fill="#ff9fb4" opacity=".55"/><ellipse cx="136" cy="118" rx="9" ry="5" fill="#ff9fb4" opacity=".55"/>`;
-      // Only the orange cat has a pocket (with a pencil inside, clipped so it hides until pulled out).
-      const pocket = dark ? '' : `
-        <clipPath id="pocketClip"><rect x="0" y="0" width="200" height="194"/></clipPath>
-        <g clip-path="url(#pocketClip)"><g class="svg-pencil" transform="translate(117 170) scale(.6)">${PENCIL_PARTS}</g></g>
-        <path d="M106 166 h32 v18 q0 12 -16 12 q-16 0 -16 -12 z" fill="#ffd59a" stroke="${edge}" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="M109 170 h26" stroke="${edge}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+      const id = `cat${++catCount}`;
+      const C = dark
+        ? { fur: '#2e2a34', light: '#4d4757', shade: '#17151b', chest: '#38333f', rim: '#6c6578', iris: ['#ffd84d', '#d9861a'],
+            nose: '#5a434b', ear: '#6e4f58', mouth: '#0f0d12', whisker: 'rgba(240, 235, 250, .8)' }
+        : { fur: '#fbf4ea', light: '#ffffff', shade: '#dccbb5', chest: '#ffffff', rim: '#a8876a', iris: ['#e2ea7a', '#6f9f36'],
+            nose: '#e98c98', ear: '#f5b1b7', mouth: '#5b4536', whisker: 'rgba(95, 75, 62, .6)' };
+      const GINGER = '#e58e3f', DARKPATCH = '#3d2c22';
+
+      const TAIL = 'M148 196 C 172 204, 166 219, 124 220 C 96 221, 72 219, 56 208';
+      const BODY = 'M72 110 C 54 130, 40 168, 42 196 C 43 214, 60 221, 100 221 C 140 221, 157 214, 158 196 C 160 168, 146 130, 128 110 Z';
+      const HEAD = 'M54 84 C 52 58, 72 42, 100 42 C 128 42, 148 58, 146 84 C 146 92, 147 96, 151 100 L 143 103 L 148 108 L 139 110 C 132 118, 118 123, 100 123 C 82 123, 68 118, 61 110 L 52 108 L 57 103 L 49 100 C 53 96, 54 92, 54 84 Z';
+      const EAR_L = 'M58 72 C 55 52, 57 32, 62 15 C 75 23, 87 35, 94 48 Z';
+      const EAR_R = 'M142 72 C 145 52, 143 32, 138 15 C 125 23, 113 35, 106 48 Z';
+      const EYE_L = 'M65 77 C 71 69, 88 71, 94 81 C 86 88, 70 86, 65 77 Z';
+      const EYE_R = 'M135 77 C 129 69, 112 71, 106 81 C 114 88, 130 86, 135 77 Z';
+      const LEG = (x, dir) => `M${x} 148 C ${x - 2 * dir} 174, ${x - 1 * dir} 198, ${x} 213 L ${x + 16 * dir} 213 C ${x + 17 * dir} 196, ${x + 18 * dir} 172, ${x + 16 * dir} 148 Z`;
+      const fill = `fill="url(#${id}f)" stroke="${C.rim}" stroke-width="1.3" stroke-linejoin="round"`;
+      const soft = `filter="url(#${id}b)"`;
+
+      // Calico patches: soft-edged, clipped to the fur so they never spill past the outline.
+      const patches = (clip, spots) => dark ? '' : `<g clip-path="url(#${id}${clip})"><g ${soft} opacity=".95">${spots}</g></g>`;
+      const eye = (shape, cx) => `
+        <path d="${shape}" fill="#1c1a16"/>
+        <g clip-path="url(#${id}${cx < 100 ? 'el' : 'er'})">
+          <circle cx="${cx}" cy="79" r="10.5" fill="url(#${id}i)"/>
+          <ellipse cx="${cx}" cy="79" rx="2.4" ry="7.6" fill="#0c0b0a"/>
+          <circle cx="${cx + 3.5}" cy="75" r="2" fill="#fff" opacity=".9"/>
+        </g>
+        <path d="${shape}" fill="none" stroke="#1c1a16" stroke-width="1.8" stroke-linejoin="round"/>`;
+      const whiskers = dir => {
+        const x = 100 + dir * 13, m = v => 100 + dir * (v - 100);
+        return `<path d="M${x} 103 C ${m(70)} 98, ${m(52)} 97, ${m(30)} 100 M${x} 106 C ${m(70)} 106, ${m(52)} 109, ${m(32)} 114
+          M${x + dir} 109 C ${m(72)} 112, ${m(58)} 118, ${m(42)} 125" stroke="${C.whisker}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+      };
+
       const party = dark ? '' : `
-        <g class="party-hat"><g transform="translate(4 -8) rotate(-12 100 52)">
+        <g class="party-hat"><g transform="translate(4 -10) rotate(-12 100 52)">
           <polygon points="78,52 122,52 100,-2" fill="#8a4fd8" stroke="#5b2fa0" stroke-width="3" stroke-linejoin="round"/>
           <circle cx="92" cy="40" r="3.2" fill="#ffd43b"/><circle cx="107" cy="33" r="3.2" fill="#ffd43b"/><circle cx="99" cy="18" r="2.6" fill="#ffd43b"/>
           <circle cx="112" cy="46" r="2.8" fill="#4dabf7"/><circle cx="86" cy="48" r="2.4" fill="#4dabf7"/><circle cx="101" cy="45" r="2.6" fill="#ff6b9d"/>
           <path d="M79 52 h42" stroke="#ff6b9d" stroke-width="5" stroke-linecap="round"/>
           <circle cx="100" cy="-6" r="7.5" fill="#ff6b9d" stroke="#d94a7d" stroke-width="2"/></g></g>
-        <g class="blower"><rect x="104" y="118" width="74" height="12" rx="6" fill="#4dabf7"/>
-          <rect x="118" y="118" width="9" height="12" fill="#ff6b9d"/><rect x="138" y="118" width="9" height="12" fill="#ff6b9d"/><rect x="158" y="118" width="9" height="12" fill="#ff6b9d"/>
-          <circle cx="178" cy="124" r="7" fill="#ffd43b"/></g>`;
+        <g class="blower"><rect x="103" y="99" width="74" height="12" rx="6" fill="#4dabf7"/>
+          <rect x="117" y="99" width="9" height="12" fill="#ff6b9d"/><rect x="137" y="99" width="9" height="12" fill="#ff6b9d"/><rect x="157" y="99" width="9" height="12" fill="#ff6b9d"/>
+          <circle cx="177" cy="105" r="7" fill="#ffd43b"/></g>`;
+
       return `<svg viewBox="0 0 200 225" aria-hidden="true">
-        <path d="M148 196 q52 -6 38 -62 q-4 -14 -14 -4 q12 40 -26 50z" fill="${dark ? fur : GINGER}" stroke="${edge}" stroke-width="3"/>
-        <ellipse cx="100" cy="182" rx="56" ry="38" fill="${fur}" stroke="${edge}" stroke-width="3"/>
-        ${bodyPatches}
-        <ellipse cx="80" cy="216" rx="15" ry="9" fill="${fur}" stroke="${edge}" stroke-width="3"/>
-        <ellipse cx="120" cy="216" rx="15" ry="9" fill="${fur}" stroke="${edge}" stroke-width="3"/>
-        <polygon points="50,74 56,20 94,52" fill="${dark ? fur : GINGER}" stroke="${edge}" stroke-width="3" stroke-linejoin="round"/>
-        <polygon points="150,74 144,20 106,52" fill="${dark ? fur : BROWN}" stroke="${edge}" stroke-width="3" stroke-linejoin="round"/>
-        <polygon points="60,60 62,34 82,52" fill="#ff9fb4"/><polygon points="140,60 138,34 118,52" fill="#ff9fb4"/>
-        <circle cx="100" cy="102" r="58" fill="${fur}" stroke="${edge}" stroke-width="3"/>
-        ${headPatches}
-        ${eyes}
-        ${cheeks}
-        <path d="M93 112 h14 l-7 8z" fill="#ff7f9a"/>
-        <path d="M100 120 q-7 9 -15 3 M100 120 q7 9 15 3" stroke="${dark ? '#ddd' : '#3a2a2a'}" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <path d="M70 116 L28 108 M70 123 L26 126 M130 116 L172 108 M130 123 L174 126" stroke="${line}" stroke-width="2" stroke-linecap="round"/>
-        ${pocket}
+        <defs>
+          <radialGradient id="${id}f" gradientUnits="userSpaceOnUse" cx="92" cy="70" r="165">
+            <stop offset="0" stop-color="${C.light}"/><stop offset=".45" stop-color="${C.fur}"/><stop offset="1" stop-color="${C.shade}"/>
+          </radialGradient>
+          <radialGradient id="${id}i" cx="50%" cy="40%" r="60%">
+            <stop offset="0" stop-color="${C.iris[0]}"/><stop offset="1" stop-color="${C.iris[1]}"/>
+          </radialGradient>
+          <filter id="${id}b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter>
+          <clipPath id="${id}h"><path d="${HEAD}"/><path d="${EAR_L}"/><path d="${EAR_R}"/></clipPath>
+          <clipPath id="${id}t"><path d="${BODY}"/></clipPath>
+          <clipPath id="${id}el"><path d="${EYE_L}"/></clipPath>
+          <clipPath id="${id}er"><path d="${EYE_R}"/></clipPath>
+        </defs>
+        <ellipse cx="100" cy="220" rx="66" ry="5" fill="#000" opacity=".12" ${soft}/>
+
+        <path d="${BODY}" ${fill}/>
+        ${patches('t', `<ellipse cx="54" cy="182" rx="22" ry="30" fill="${GINGER}"/><ellipse cx="148" cy="166" rx="18" ry="28" fill="${DARKPATCH}"/>`)}
+        <g ${soft} opacity=".55" fill="none" stroke="${C.shade}" stroke-width="5" stroke-linecap="round">
+          <path d="M50 196 C 52 176, 66 168, 78 182 M150 196 C 148 176, 134 168, 122 182"/>
+        </g>
+
+        <path d="${LEG(80, 1)}" fill="url(#${id}f)"/>
+        <path d="${LEG(120, -1)}" fill="url(#${id}f)"/>
+        <g ${soft} opacity=".6" fill="none" stroke="${C.shade}" stroke-linecap="round">
+          <path d="M100 156 V212" stroke-width="3"/><path d="M80 160 C 78 180, 79 198, 80 210 M120 160 C 122 180, 121 198, 120 210" stroke-width="2.5"/>
+        </g>
+        <ellipse cx="100" cy="140" rx="20" ry="22" fill="${C.chest}" opacity=".6" ${soft}/>
+        <path d="${TAIL}" fill="none" stroke="${C.rim}" stroke-width="13" stroke-linecap="round"/>
+        <path d="${TAIL}" fill="none" stroke="${dark ? C.fur : GINGER}" stroke-width="10.4" stroke-linecap="round"/>
+        ${dark ? '' : `<path d="${TAIL}" fill="none" stroke="${DARKPATCH}" stroke-width="10.4" stroke-dasharray="9 13" opacity=".75"/>`}
+        <ellipse cx="88" cy="213" rx="11" ry="6" ${fill}/>
+        <ellipse cx="112" cy="213" rx="11" ry="6" ${fill}/>
+        <path d="M84 210v4M88 209v5M92 210v4M108 210v4M112 209v5M116 210v4" stroke="${C.rim}" stroke-width=".9" stroke-linecap="round"/>
+
+        <ellipse cx="100" cy="121" rx="30" ry="6" fill="#000" opacity=".18" ${soft}/>
+        <path d="${EAR_L}" ${fill}/>
+        <path d="${EAR_R}" ${fill}/>
+        <path d="${HEAD}" ${fill}/>
+        ${patches('h', `<ellipse cx="68" cy="52" rx="27" ry="27" fill="${GINGER}"/><ellipse cx="136" cy="46" rx="22" ry="24" fill="${DARKPATCH}"/>
+          <ellipse cx="142" cy="98" rx="9" ry="8" fill="${GINGER}"/>`)}
+        <path d="M65 60 C 64 46, 65 34, 67 25 C 75 31, 82 39, 86 47 Z" fill="${C.ear}" opacity=".9"/>
+        <path d="M135 60 C 136 46, 135 34, 133 25 C 125 31, 118 39, 114 47 Z" fill="${C.ear}" opacity=".9"/>
+        <path d="M66 56 l9 -5 M67 49 l8 -3 M134 56 l-9 -5 M133 49 l-8 -3" stroke="${C.light}" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>
+
+        <path d="M86 64 C 92 72, 95 84, 96 92 L 104 92 C 105 84, 108 72, 114 64 C 108 60, 92 60, 86 64 Z" fill="${C.light}" opacity=".35" ${soft}/>
+        <ellipse cx="92" cy="104" rx="9.5" ry="7" fill="${C.chest}"/>
+        <ellipse cx="108" cy="104" rx="9.5" ry="7" fill="${C.chest}"/>
+        <ellipse cx="100" cy="114" rx="8" ry="4.5" fill="${C.chest}" opacity=".9"/>
+        <g fill="${C.rim}" opacity=".6"><circle cx="88" cy="103" r=".9"/><circle cx="91" cy="106" r=".9"/><circle cx="87" cy="107" r=".9"/>
+          <circle cx="112" cy="103" r=".9"/><circle cx="109" cy="106" r=".9"/><circle cx="113" cy="107" r=".9"/></g>
+        ${eye(EYE_L, 80)}
+        ${eye(EYE_R, 120)}
+        <path d="M94 94 C 96 91.5, 104 91.5, 106 94 C 105 97, 102 99, 100 100 C 98 99, 95 97, 94 94 Z" fill="${C.nose}"/>
+        <path d="M100 100 V104 M100 104 C 97 108, 92 108, 90 105 M100 104 C 103 108, 108 108, 110 105" stroke="${C.mouth}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        ${whiskers(-1)}
+        ${whiskers(1)}
         ${party}
       </svg>`;
     }
