@@ -39,6 +39,8 @@
       --g-where: #ff6b9d;
       --g-num: #20c997;
       --g-little: #a0785a;
+      --g-school: #5c7cfa;
+      --g-food: #fa5252;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -153,7 +155,7 @@
       width: 5em; height: 5em; border-radius: 50%; background: var(--c);
       border: .25em solid rgba(128, 128, 128, .35); box-shadow: inset -.4em -.4em 0 rgba(0, 0, 0, .08);
     }
-    .house { width: 6.2em; height: 6.2em; }
+    .house, .drawing { width: 6.2em; height: 6.2em; }
     .house .on.wall { fill: #ffd98a; }
     .house .on.roof { fill: #e8594a; }
     .house .on.win { fill: #8fd3ff; }
@@ -204,8 +206,16 @@
     @keyframes jump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.3em); } }
 
     /* numbers: n stars, laid out in neat rows */
-    .count { display: grid; grid-template-columns: repeat(var(--cols), auto); justify-content: center; gap: .1em .25em; font-size: 1.9em; line-height: 1.1; }
+    .count { display: grid; grid-template-columns: repeat(var(--cols), auto); justify-content: center; gap: .25em; font-size: 1.9em; line-height: 1.1; }
     .count.many { font-size: 1.35em; }
+    .count .dot { width: .95em; height: .95em; border-radius: 50%; background: var(--g-num); box-shadow: inset -.12em -.12em 0 rgba(0, 0, 0, .15); }
+
+    /* big / small: a big dog and a small dog, one picked out */
+    .sizes { display: flex; align-items: flex-end; gap: .2em; line-height: 1; }
+    .sizes .b { font-size: 4.2em; }
+    .sizes .s { font-size: 1.8em; }
+    .sizes span { opacity: .3; filter: grayscale(1); }
+    .sizes span.hl { opacity: 1; filter: none; }
 
     /* family: four people, one picked out (or all for "family") */
     .fam { display: flex; align-items: flex-end; gap: .05em; font-size: 2.3em; line-height: 1; }
@@ -484,16 +494,52 @@
     const E = (s, cls = '') => `<span class="emo ${cls}">${s}</span>`;
     const swatch = c => `<span class="swatch" style="--c:${c}"></span>`;
     const scene = kind => `<div class="scene ${kind}"><div class="box"></div><span class="m">🐒</span></div>`;
-    // n stars in neat rows (3 → one row, 4 → 2×2, 8 → 4×2, 10 → 5×2)
+    // n dots in neat rows (3 → one row, 4 → 2×2, 8 → 4×2, 10 → 5×2)
     function count(n) {
       const cols = n <= 3 ? n : n === 4 ? 2 : n <= 6 ? 3 : n <= 8 ? 4 : 5;
-      return `<div class="count${n > 6 ? ' many' : ''}" style="--cols:${cols}">${'<span>⭐</span>'.repeat(n)}</div>`;
+      return `<div class="count${n > 6 ? ' many' : ''}" style="--cols:${cols}">${'<i class="dot"></i>'.repeat(n)}</div>`;
     }
     // The family row; part picks one member out (like house(part)), 'all' shows everyone.
     function fam(part) {
       const P = [['father', '👨'], ['mother', '👩'], ['girl', '👧'], ['boy', '👦']];
       return `<div class="fam${part === 'all' ? '' : ' focus'}">${P.map(([k, e]) => `<span class="${k === part ? 'hl' : ''}">${e}</span>`).join('')}</div>`;
     }
+    // big / small: the same pair of dogs, with one of them picked out.
+    const sizes = which => `<div class="sizes"><span class="b${which === 'big' ? ' hl' : ''}">🐶</span><span class="s${which === 'small' ? ' hl' : ''}">🐶</span></div>`;
+    const draw = inner => `<svg class="drawing" viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
+    const DESK = draw(`
+      <rect x="8" y="40" width="84" height="8" rx="2" fill="#b07a45" stroke="#7a4a2a" stroke-width="1.5"/>
+      <rect x="12" y="48" width="32" height="42" fill="#c8894b" stroke="#7a4a2a" stroke-width="1.5"/>
+      <path d="M12 62h32M12 76h32" stroke="#7a4a2a" stroke-width="1.5"/>
+      <circle cx="28" cy="55" r="1.8" fill="#ffd43b"/><circle cx="28" cy="69" r="1.8" fill="#ffd43b"/><circle cx="28" cy="83" r="1.8" fill="#ffd43b"/>
+      <rect x="80" y="48" width="7" height="42" fill="#a0673a" stroke="#7a4a2a" stroke-width="1.5"/>
+      <rect x="52" y="30" width="26" height="10" rx="1.5" fill="#4dabf7" stroke="#1c6fb0" stroke-width="1.5"/>
+      <path d="M55 33h20" stroke="#fff" stroke-width="1.5"/>`);
+    const CLASSROOM = draw(`
+      <rect x="10" y="10" width="80" height="44" rx="3" fill="#2f6b4f" stroke="#a0673a" stroke-width="4"/>
+      <text x="50" y="40" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="20" font-weight="600" fill="#fff">ABC</text>
+      <path d="M62 50h14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <g fill="#c8894b" stroke="#7a4a2a" stroke-width="1.5">
+        <rect x="10" y="72" width="34" height="6" rx="1.5"/><rect x="56" y="72" width="34" height="6" rx="1.5"/>
+        <rect x="14" y="78" width="4" height="14"/><rect x="36" y="78" width="4" height="14"/>
+        <rect x="60" y="78" width="4" height="14"/><rect x="82" y="78" width="4" height="14"/>
+      </g>
+      <circle cx="27" cy="64" r="6" fill="#f4c28f"/><circle cx="73" cy="64" r="6" fill="#d9a066"/>`);
+    const GLUE = draw(`
+      <polygon points="44,10 56,10 60,28 40,28" fill="#ff922b" stroke="#c25e00" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="36" y="28" width="28" height="8" rx="2" fill="#ff922b" stroke="#c25e00" stroke-width="2"/>
+      <rect x="28" y="36" width="44" height="56" rx="8" fill="#fff" stroke="#9aa0ad" stroke-width="2.5"/>
+      <rect x="28" y="52" width="44" height="22" fill="#4dabf7"/>
+      <text x="50" y="68" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="12" font-weight="700" fill="#fff">GLUE</text>`);
+    const POSTER = draw(`
+      <g transform="rotate(-4 50 50)">
+        <rect x="16" y="10" width="68" height="82" rx="2" fill="#fffbe6" stroke="#c9b98f" stroke-width="2"/>
+        <rect x="22" y="16" width="56" height="54" fill="#a5d8ff"/>
+        <circle cx="64" cy="30" r="8" fill="#ffd43b"/>
+        <path d="M22 70 L40 44 L52 58 L62 48 L78 70 Z" fill="#40c057"/>
+        <path d="M30 78h40M36 85h28" stroke="#9aa0ad" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="22" cy="14" r="3.5" fill="#e5484d"/><circle cx="78" cy="14" r="3.5" fill="#e5484d"/>
+      </g>`);
     function house(part) {
       const c = p => (part === 'all' || part === p) ? `on${part === p ? ' hl' : ''}` : 'off';
       return `<svg class="house ${part === 'all' ? '' : 'focus'}" viewBox="0 0 100 100" aria-hidden="true">
@@ -508,8 +554,10 @@
 
     // ---------- words ----------
     const GROUPS = {
-      home: { en: 'Home & yard', he: 'בית וחצר' },
+      home: { en: 'Home & outdoors', he: 'בית ובחוץ' },
       people: { en: 'People & animals', he: 'אנשים וחיות' },
+      school: { en: 'School', he: 'בית ספר' },
+      food: { en: 'Food', he: 'אוכל' },
       colors: { en: 'Colors', he: 'צבעים' },
       feel: { en: 'Feelings', he: 'רגשות' },
       act: { en: 'Actions', he: 'פעולות' },
@@ -526,13 +574,17 @@
       { id: 'window', en: 'window', he: 'חלון', g: 'home', pic: house('win'), s: 'Look out the *window*!' },
       { id: 'door', en: 'door', he: 'דלת', g: 'home', pic: house('door'), s: 'Open the *door*, please.' },
       { id: 'bed', en: 'bed', he: 'מיטה', g: 'home', pic: E('🛏️'), s: 'I sleep in my *bed*.' },
+      { id: 'chair', en: 'chair', he: 'כיסא', g: 'home', like: 'chair', pic: E('🪑'), s: 'Sit on the *chair*.' },
+      { id: 'television', en: 'television', he: 'טלוויזיה', g: 'home', pic: E('📺'), s: 'We watch *television*.' },
       { id: 'yard', en: 'yard', he: 'חצר', g: 'home', like: 'house', pic: E('🏡'), s: 'We play in the *yard*.' },
       { id: 'tree', en: 'tree', he: 'עץ', g: 'home', pic: E('🌳'), s: 'The bird is in the *tree*.' },
       { id: 'ball', en: 'ball', he: 'כדור', g: 'home', like: 'ball', pic: E('⚽'), s: 'Kick the *ball*!' },
       { id: 'balloon', en: 'balloon', he: 'בלון', g: 'home', pic: E('🎈'), s: 'I have a red *balloon*.' },
+      { id: 'star', en: 'star', he: 'כוכב', g: 'home', pic: E('⭐'), s: 'I see a *star* in the sky.' },
+      { id: 'camp', en: 'camp', he: 'מחנה / קייטנה', g: 'home', pic: E('⛺'), s: 'We sleep in a tent at *camp*.' },
 
       { id: 'family', en: 'family', he: 'משפחה', g: 'people', pic: fam('all'), s: 'I love my *family*.' },
-      { id: 'mother', en: 'mother', he: 'אמא', g: 'people', pic: fam('mother'), s: 'My *mother* is kind.' },
+      { id: 'mother', en: 'mother', he: 'אמא', g: 'people', like: 'woman', pic: fam('mother'), s: 'My *mother* is kind.' },
       { id: 'father', en: 'father', he: 'אבא', g: 'people', pic: fam('father'), s: 'My *father* is tall.' },
       { id: 'brother', en: 'brother', he: 'אח', g: 'people', like: 'boy', pic: fam('boy'), s: 'My *brother* is funny.' },
       { id: 'sister', en: 'sister', he: 'אחות', g: 'people', like: 'girl', pic: fam('girl'), s: 'My *sister* is six.' },
@@ -542,6 +594,38 @@
       { id: 'friend', en: 'friend', he: 'חבר / חברה', g: 'people', pic: E('🧑‍🤝‍🧑'), s: 'You are my *friend*.' },
       { id: 'doctor', en: 'doctor', he: 'רופא / רופאה', g: 'people', pic: E('🧑‍⚕️'), s: 'The *doctor* helps me.' },
       { id: 'monkey', en: 'monkey', he: 'קוף', g: 'people', pic: E('🐒'), s: 'The *monkey* is funny.' },
+      { id: 'woman', en: 'woman', he: 'אישה', g: 'people', like: 'woman', pic: E('👩'), s: 'The *woman* has a red bag.' },
+      { id: 'clown', en: 'clown', he: 'ליצן', g: 'people', pic: E('🤡'), s: 'The *clown* is funny.' },
+      { id: 'cat', en: 'cat', he: 'חתול', g: 'people', pic: E('🐈'), s: 'The *cat* says meow.' },
+      { id: 'elephant', en: 'elephant', he: 'פיל', g: 'people', pic: E('🐘'), s: 'The *elephant* is big.' },
+      { id: 'alligator', en: 'alligator', he: 'תנין', g: 'people', pic: E('🐊'), s: 'The *alligator* is green.' },
+      { id: 'snake', en: 'snake', he: 'נחש', g: 'people', pic: E('🐍'), s: 'The *snake* is long.' },
+      { id: 'bat', en: 'bat', he: 'עטלף', g: 'people', pic: E('🦇'), s: 'The *bat* flies at night.' },
+      { id: 'ant', en: 'ant', he: 'נמלה', g: 'people', pic: E('🐜'), s: 'The *ant* is small.' },
+
+      { id: 'school', en: 'school', he: 'בית ספר', g: 'school', pic: E('🏫'), s: 'I go to *school*.' },
+      { id: 'classroom', en: 'classroom', he: 'כיתה', g: 'school', pic: CLASSROOM, s: 'This is my *classroom*.' },
+      { id: 'library', en: 'library', he: 'ספרייה', g: 'school', like: 'book', pic: E('📚'), s: 'Be quiet in the *library*.' },
+      { id: 'teacher', en: 'teacher', he: 'מורה', g: 'school', pic: E('🧑‍🏫'), s: 'My *teacher* is nice.' },
+      { id: 'pupil', en: 'pupil', he: 'תלמיד / תלמידה', g: 'school', pic: E('🧑‍🎓'), s: 'I am a *pupil*.' },
+      { id: 'bus', en: 'bus', he: 'אוטובוס', g: 'school', pic: E('🚌'), s: 'The school *bus* is yellow.' },
+      { id: 'bag', en: 'bag', he: 'תיק', g: 'school', pic: E('🎒'), s: 'My books are in my *bag*.' },
+      { id: 'book', en: 'book', he: 'ספר', g: 'school', like: 'book', pic: E('📕'), s: 'I read a *book*.' },
+      { id: 'desk', en: 'desk', he: 'שולחן', g: 'school', pic: DESK, s: 'My pencil is on my *desk*.' },
+      { id: 'paper', en: 'paper', he: 'נייר / דף', g: 'school', like: 'cut', pic: E('📄'), s: 'I draw on *paper*.' },
+      { id: 'pen', en: 'pen', he: 'עט', g: 'school', pic: E('🖊️'), s: 'I write with a *pen*.' },
+      { id: 'pencil', en: 'pencil', he: 'עיפרון', g: 'school', like: 'pencil', pic: E('✏️'), s: 'I have a yellow *pencil*.' },
+      { id: 'crayons', en: 'crayons', he: 'צבעים (צבעי שעווה)', g: 'school', pic: E('🖍️'), s: 'I color with *crayons*.' },
+      { id: 'ruler', en: 'ruler', he: 'סרגל', g: 'school', pic: E('📏'), s: 'Draw a line with a *ruler*.' },
+      { id: 'scissors', en: 'scissors', he: 'מספריים', g: 'school', like: 'cut', pic: E('✂️'), s: 'Cut with *scissors*.' },
+      { id: 'glue', en: 'glue', he: 'דבק', g: 'school', pic: GLUE, s: 'Stick it with *glue*.' },
+      { id: 'poster', en: 'poster', he: 'פוסטר / כרזה', g: 'school', pic: POSTER, s: 'There is a *poster* on the wall.' },
+      { id: 'test', en: 'test', he: 'מבחן', g: 'school', like: 'pencil', pic: E('📝<span class="bob">💯</span>', 'two'), s: 'We have a *test* today.' },
+
+      { id: 'apple', en: 'apple', he: 'תפוח', g: 'food', pic: E('🍎'), s: 'The *apple* is red.' },
+      { id: 'banana', en: 'banana', he: 'בננה', g: 'food', pic: E('🍌'), s: 'The monkey eats a *banana*.' },
+      { id: 'egg', en: 'egg', he: 'ביצה', g: 'food', pic: E('🥚'), s: 'I eat an *egg* for breakfast.' },
+      { id: 'cake', en: 'cake', he: 'עוגה', g: 'food', pic: E('🎂'), s: 'Happy birthday! Here is a *cake*.' },
 
       { id: 'red', en: 'red', he: 'אדום', g: 'colors', pic: swatch('#e53935'), s: 'The apple is *red*.' },
       { id: 'orange', en: 'orange', he: 'כתום', g: 'colors', pic: swatch('#ff8c1a'), s: 'The carrot is *orange*.' },
@@ -556,9 +640,12 @@
 
       { id: 'happy', en: 'happy', he: 'שמח', g: 'feel', pic: E('😄'), s: 'I am *happy*!' },
       { id: 'sad', en: 'sad', he: 'עצוב', g: 'feel', pic: E('😢'), s: 'The girl is *sad*.' },
+      { id: 'mad', en: 'mad', he: 'כועס', g: 'feel', pic: E('😠'), s: 'Dad is *mad* at me.' },
+      { id: 'afraid', en: 'afraid', he: 'מפחד', g: 'feel', pic: E('😨'), s: 'I am *afraid* of the dark.' },
+      { id: 'surprised', en: 'surprised', he: 'מופתע', g: 'feel', pic: E('😮'), s: 'Wow! I am *surprised*!' },
 
       { id: 'standup', en: 'stand up', he: 'לקום / קום!', g: 'act', pic: E('🧍<span class="bob">⬆️</span>', 'two'), s: '*Stand up*, please!' },
-      { id: 'sitdown', en: 'sit down', he: 'לשבת / שב!', g: 'act', pic: E('🪑<span class="bob">⬇️</span>', 'two'), s: '*Sit down*, please.' },
+      { id: 'sitdown', en: 'sit down', he: 'לשבת / שב!', g: 'act', like: 'chair', pic: E('🪑<span class="bob">⬇️</span>', 'two'), s: '*Sit down*, please.' },
       { id: 'jump', en: 'jump', he: 'לקפוץ', g: 'act', pic: '<span class="emo jumper"><span class="kid">🧒</span></span>', s: 'I can *jump* high!' },
       { id: 'listen', en: 'listen', he: 'להקשיב', g: 'act', pic: E('👂'), s: '*Listen* to the teacher.' },
       { id: 'quiet', en: 'quiet', he: 'שקט', g: 'act', pic: E('🤫'), s: 'Be *quiet*, the baby is sleeping.' },
@@ -566,6 +653,10 @@
       { id: 'help', en: 'help', he: 'לעזור', g: 'act', pic: E('🤝'), s: 'Can you *help* me?' },
       { id: 'play', en: 'play', he: 'לשחק', g: 'act', like: 'ball', pic: E('🧒⚽', 'two'), s: "Let's *play*!" },
       { id: 'falloff', en: 'fall off', he: 'ליפול (מ...)', g: 'act', pic: scene('fall'), s: 'The monkey *falls off* the box.' },
+      { id: 'read', en: 'read', he: 'לקרוא', g: 'act', like: 'book', pic: E('🧒📖', 'two'), s: 'I like to *read*.' },
+      { id: 'talk', en: 'talk', he: 'לדבר', g: 'act', pic: E('🗣️'), s: 'Can we *talk*?' },
+      { id: 'ask', en: 'ask', he: 'לשאול', g: 'act', pic: E('🙋<span class="bob">❓</span>', 'two'), s: 'Can I *ask* a question?' },
+      { id: 'cut', en: 'cut', he: 'לגזור / לחתוך', g: 'act', like: 'cut', pic: E('✂️📄', 'two'), s: 'I *cut* the paper.' },
 
       { id: 'in', en: 'in', he: 'בתוך', g: 'where', pic: scene('in'), s: 'The monkey is *in* the box.' },
       { id: 'on', en: 'on', he: 'על', g: 'where', pic: scene('on'), s: 'The monkey is *on* the box.' },
@@ -585,9 +676,14 @@
       { id: 'nine', en: 'nine', he: 'תשע', g: 'num', pic: count(9), s: 'I am *nine* years old.' },
       { id: 'ten', en: 'ten', he: 'עשר', g: 'num', pic: count(10), s: 'I have *ten* toes.' },
 
-      { id: 'and', en: 'and', he: 'וְ... / וגם', g: 'little', pic: '<span class="and">🍎<span class="plus">+</span>🍌</span>', s: 'I have a cat *and* a dog.' },
+      { id: 'and', en: 'and', he: 'וְ... / וגם', g: 'little', pic: '<span class="and">🍓<span class="plus">+</span>🍇</span>', s: 'I have a cat *and* a dog.' },
       { id: 'yes', en: 'yes', he: 'כן', g: 'little', pic: E('👍'), s: '*Yes*, I like it!' },
       { id: 'no', en: 'no', he: 'לא', g: 'little', pic: E('👎'), s: '*No*, thank you.' },
+      { id: 'as', en: 'as', he: 'כמו / כְּ...', g: 'little', pic: '<span class="and">🦒<span class="plus">=</span>🦒</span>', s: 'I am *as* tall as you.' },
+      { id: 'lets', en: "let's", he: 'בואו נ...', g: 'little', pic: E('🙌'), s: "*Let's* go!" },
+      { id: 'big', en: 'big', he: 'גדול', g: 'little', pic: sizes('big'), s: 'The dog is *big*.' },
+      { id: 'small', en: 'small', he: 'קטן', g: 'little', pic: sizes('small'), s: 'The dog is *small*.' },
+      { id: 'best', en: 'best', he: 'הכי טוב', g: 'little', pic: E('🥇'), s: 'You are the *best*!' },
     ];
     const BY_ID = Object.fromEntries(WORDS.map(w => [w.id, w]));
     const lookAlike = (a, b) => !!a.like && a.like === b.like;
@@ -638,11 +734,25 @@
       ['🌳', 'Be a tree!', 'תהיו עץ!'],
       ['🎈', 'Be a balloon!', 'תהיו בלון!'],
       ['👍', 'Show me yes!', 'הראו "כן"!'],
+      ['🐘', 'Be an elephant!', 'תהיו פילים!'],
+      ['🐍', 'Be a snake!', 'תהיו נחשים!'],
+      ['🐈', 'Be a cat!', 'תהיו חתולים!'],
+      ['🤡', 'Be a clown!', 'תהיו ליצנים!'],
+      ['😠', 'Look mad!', 'תראו כועסים!'],
+      ['😨', 'Look afraid!', 'תראו מפחדים!'],
+      ['😮', 'Look surprised!', 'תראו מופתעים!'],
+      ['🧑‍🏫', 'Point to the teacher!', 'הצביעו על המורה!'],
+      ['✏️', 'Hold up a pencil!', 'הרימו עיפרון!'],
+      ['📕', 'Hold up a book!', 'הרימו ספר!'],
+      ['🪑', 'Touch your chair!', 'געו בכיסא!'],
+      ['🗣️', 'Talk to a friend!', 'דברו עם חבר!'],
+      ['⬆️', 'Make yourself big!', 'תהיו גדולים!'],
+      ['⬇️', 'Make yourself small!', 'תהיו קטנים!'],
     ];
 
     // The Cat Says: the child types the Hebrew meaning of the sentence's last word.
     // id matches WORDS when the word is on the list (so it earns a star); ok = accepted answers.
-    // "on" is left out: it never sounds natural as the last word of a sentence.
+    // Left out: "on", "under", "and", "as", "let's" — they never sound natural as the last word of a sentence.
     const CAT = [
       { id: 'cheese', w: 'cheese', s: 'I love *cheese*!', he: 'גבינה', ok: ['גבינה', 'גבינות'] },
       { id: 'house', w: 'house', s: 'This is my *house*.', he: 'בית', ok: ['בית', 'ביתי', 'בית שלי'] },
@@ -702,6 +812,50 @@
       { id: 'ten', w: 'ten', s: 'How many toes do you have? *Ten*!', he: 'עשר', ok: ['עשר', 'עשרה', '10'] },
       { id: 'yes', w: 'yes', s: 'Do I want a fish? *Yes*!', he: 'כן', ok: ['כן', 'בטח', 'כמובן', 'יס'] },
       { id: 'no', w: 'no', s: 'Do I want a bath? *No*!', he: 'לא', ok: ['לא', 'ממש לא'] },
+      { id: 'afraid', w: 'afraid', s: 'A big dog! I am *afraid*.', he: 'מפחד', ok: ['מפחד', 'מפוחד', 'מפחדת', 'מפוחדת', 'פוחד', 'פוחדת', 'פחד', 'מפחדים', 'מבוהל', 'מבוהלת'] },
+      { id: 'mad', w: 'mad', s: 'You ate my fish! I am *mad*!', he: 'כועס', ok: ['כועס', 'כועסת', 'כעס', 'עצבני', 'עצבנית', 'כועסים', 'זועם', 'זועמת'] },
+      { id: 'surprised', w: 'surprised', s: 'A party for me? I am *surprised*!', he: 'מופתע', ok: ['מופתע', 'מופתעת', 'מופתעים', 'הפתעה', 'בהלם'] },
+      { id: 'alligator', w: 'alligator', s: 'In the river I see an *alligator*.', he: 'תנין', ok: ['תנין', 'תנינים', 'אליגטור'] },
+      { id: 'ant', w: 'ant', s: 'On my fish there is an *ant*.', he: 'נמלה', ok: ['נמלה', 'נמלים'] },
+      { id: 'bat', w: 'bat', s: 'At night I see a *bat*.', he: 'עטלף', ok: ['עטלף', 'עטלפים', 'מחבט'] },
+      { id: 'cat', w: 'cat', s: 'Hello! I am a *cat*.', he: 'חתול', ok: ['חתול', 'חתולה', 'חתולים', 'חתלתול', 'חתלתולה'] },
+      { id: 'elephant', w: 'elephant', s: 'The biggest animal at the zoo is the *elephant*.', he: 'פיל', ok: ['פיל', 'פילה', 'פילים'] },
+      { id: 'snake', w: 'snake', s: 'Look out! A *snake*!', he: 'נחש', ok: ['נחש', 'נחשים'] },
+      { id: 'clown', w: 'clown', s: 'At the circus I see a *clown*.', he: 'ליצן', ok: ['ליצן', 'ליצנית', 'ליצנים'] },
+      { id: 'woman', w: 'woman', s: 'My teacher is a *woman*.', he: 'אישה', ok: ['אישה', 'אשה', 'נשים', 'גברת'] },
+      { id: 'apple', w: 'apple', s: 'I eat a red *apple*.', he: 'תפוח', ok: ['תפוח', 'תפוחים', 'תפוח עץ'] },
+      { id: 'banana', w: 'banana', s: 'Monkeys love to eat a *banana*.', he: 'בננה', ok: ['בננה', 'בננות'] },
+      { id: 'egg', w: 'egg', s: 'For breakfast I eat an *egg*.', he: 'ביצה', ok: ['ביצה', 'ביצים'] },
+      { id: 'cake', w: 'cake', s: 'Happy birthday! Here is your *cake*.', he: 'עוגה', ok: ['עוגה', 'עוגות', 'עוגת יום הולדת'] },
+      { id: 'ask', w: 'ask', s: "I don't know. Let me *ask*.", he: 'לשאול', ok: ['לשאול', 'שאל', 'שאלי', 'שאלו', 'תשאל', 'תשאלי', 'שואל', 'שואלת', 'שאלה'] },
+      { id: 'cut', w: 'cut', s: 'Take the scissors and *cut*.', he: 'לגזור', ok: ['לגזור', 'גזור', 'גזרו', 'גזרי', 'תגזור', 'לחתוך', 'חתוך', 'חתכו', 'תחתוך', 'גוזר', 'חותך'] },
+      { id: 'read', w: 'read', s: 'I love to *read*.', he: 'לקרוא', ok: ['לקרוא', 'קרא', 'קראו', 'קראי', 'תקרא', 'קורא', 'קוראת', 'קריאה'] },
+      { id: 'talk', w: 'talk', s: 'Come here, I want to *talk*.', he: 'לדבר', ok: ['לדבר', 'דבר', 'דברו', 'דברי', 'תדבר', 'מדבר', 'מדברת', 'לשוחח', 'דיבור'] },
+      { id: 'bag', w: 'bag', s: 'My books are in my *bag*.', he: 'תיק', ok: ['תיק', 'תיקים', 'ילקוט', 'תרמיל', 'שקית'] },
+      { id: 'book', w: 'book', s: 'Please read me a *book*.', he: 'ספר', ok: ['ספר', 'ספרים'] },
+      { id: 'bus', w: 'bus', s: 'We go to school on the *bus*.', he: 'אוטובוס', ok: ['אוטובוס', 'אוטובוסים', 'הסעה'] },
+      { id: 'classroom', w: 'classroom', s: 'Come in, this is my *classroom*.', he: 'כיתה', ok: ['כיתה', 'כתה', 'כיתות', 'חדר כיתה'] },
+      { id: 'crayons', w: 'crayons', s: 'I draw with my *crayons*.', he: 'צבעים', ok: ['צבעים', 'צבעי שעווה', 'טושים', 'עפרונות צבעוניים', 'צבע', 'פסטלים', 'צבעי פנדה'] },
+      { id: 'desk', w: 'desk', s: 'My pencil is on my *desk*.', he: 'שולחן', ok: ['שולחן', 'שולחנות', 'שולחן כתיבה', 'שולחן עבודה', 'מכתבה'] },
+      { id: 'glue', w: 'glue', s: 'Stick the paper with *glue*.', he: 'דבק', ok: ['דבק', 'דבק פלסטי', 'סטיק', 'דבק סטיק'] },
+      { id: 'library', w: 'library', s: 'I find books in the *library*.', he: 'ספרייה', ok: ['ספרייה', 'ספריה', 'ספריות'] },
+      { id: 'paper', w: 'paper', s: 'I draw a cat on *paper*.', he: 'נייר', ok: ['נייר', 'דף', 'ניירות', 'דפים'] },
+      { id: 'pen', w: 'pen', s: 'I write with a blue *pen*.', he: 'עט', ok: ['עט', 'עטים'] },
+      { id: 'pencil', w: 'pencil', s: 'I write with a *pencil*.', he: 'עיפרון', ok: ['עיפרון', 'עפרון', 'עפרונות', 'עיפרונות'] },
+      { id: 'poster', w: 'poster', s: 'On the wall there is a *poster*.', he: 'פוסטר', ok: ['פוסטר', 'כרזה', 'פוסטרים', 'שלט', 'תמונה'] },
+      { id: 'pupil', w: 'pupil', s: 'I am a good *pupil*.', he: 'תלמיד', ok: ['תלמיד', 'תלמידה', 'תלמידים', 'תלמידות'] },
+      { id: 'ruler', w: 'ruler', s: 'Draw a line with a *ruler*.', he: 'סרגל', ok: ['סרגל', 'סרגלים'] },
+      { id: 'school', w: 'school', s: 'In the morning I go to *school*.', he: 'בית ספר', ok: ['בית ספר', 'בית הספר', 'ביה"ס', 'בצפר', 'ביס'] },
+      { id: 'scissors', w: 'scissors', s: 'Cut the paper with *scissors*.', he: 'מספריים', ok: ['מספריים', 'מספרים'] },
+      { id: 'teacher', w: 'teacher', s: 'Good morning, *teacher*!', he: 'מורה', ok: ['מורה', 'מורים', 'מורות'] },
+      { id: 'test', w: 'test', s: 'Today we have a *test*.', he: 'מבחן', ok: ['מבחן', 'בוחן', 'מבחנים', 'מבדק', 'טסט'] },
+      { id: 'chair', w: 'chair', s: 'Please sit on the *chair*.', he: 'כיסא', ok: ['כיסא', 'כסא', 'כיסאות', 'כסאות'] },
+      { id: 'television', w: 'television', s: 'At night I watch *television*.', he: 'טלוויזיה', ok: ['טלוויזיה', 'טלויזיה', 'טלביזיה', 'טלוויזיות'] },
+      { id: 'star', w: 'star', s: 'At night I see a *star*.', he: 'כוכב', ok: ['כוכב', 'כוכבים'] },
+      { id: 'camp', w: 'camp', s: 'In the summer I go to *camp*.', he: 'קייטנה', ok: ['קייטנה', 'קיטנה', 'מחנה', 'קמפינג', 'מחנאות'] },
+      { id: 'big', w: 'big', s: 'Look at the elephant. It is *big*!', he: 'גדול', ok: ['גדול', 'גדולה', 'גדולים', 'ענק', 'ענקי'] },
+      { id: 'small', w: 'small', s: 'Look at the ant. It is *small*.', he: 'קטן', ok: ['קטן', 'קטנה', 'קטנים', 'קטנטן', 'זעיר'] },
+      { id: 'best', w: 'best', s: 'My friend is the *best*!', he: 'הכי טוב', ok: ['הכי טוב', 'הכי טובה', 'הטוב ביותר', 'הטובה ביותר', 'מעולה', 'הכי'] },
     ];
     // Hebrew clues for the yellow "רמז" button: a nudge that doesn't give the word away.
     const CAT_CLUES = {
@@ -763,6 +917,50 @@
       ten: 'כמה אצבעות יש בשתי הידיים?',
       yes: 'ההפך של "לא"',
       no: 'ההפך של "כן"',
+      afraid: 'ככה מרגישים כשיש רעם חזק בלילה',
+      mad: 'ככה מרגישים כשמישהו שובר לך צעצוע',
+      surprised: 'ככה מרגישים כשקורה משהו שלא ציפינו לו',
+      alligator: 'חי בנהר, ויש לו הרבה שיניים חדות',
+      ant: 'חרק קטן מאוד שהולך בשורה ארוכה',
+      bat: 'חיה שעפה בלילה וישנה הפוכה',
+      cat: 'אומר מיאו!',
+      elephant: 'יש לו חדק ארוך ואוזניים גדולות',
+      snake: 'אין לו רגליים, והוא זוחל ועושה ססס',
+      clown: 'יש לו אף אדום, והוא מצחיק את כולם',
+      woman: 'ילדה שגדלה נהיית…',
+      apple: 'פרי אדום או ירוק, שאוכלים בראש השנה עם דבש',
+      banana: 'פרי צהוב וארוך, שקופים אוהבים',
+      egg: 'התרנגולת מטילה אותה',
+      cake: 'אוכלים אותה ביום הולדת, עם נרות',
+      ask: 'מה עושים כשלא יודעים משהו ורוצים לדעת?',
+      cut: 'מה עושים עם מספריים?',
+      read: 'מה עושים עם ספר?',
+      talk: 'מה עושים עם הפה כשרוצים להגיד משהו?',
+      bag: 'שמים בו ספרים ומחברות והולכים לבית הספר',
+      book: 'יש בו דפים וסיפור',
+      bus: 'רכב גדול שנוסעים בו הרבה אנשים',
+      classroom: 'החדר בבית הספר שבו לומדים',
+      crayons: 'מציירים איתם תמונות צבעוניות',
+      desk: 'כותבים עליו בכיתה',
+      glue: 'מדביקים איתו נייר',
+      library: 'מקום עם המון ספרים, שצריך להיות בו בשקט',
+      paper: 'כותבים ומציירים עליו',
+      pen: 'כותבים איתו בדיו',
+      pencil: 'כותבים איתו, ואפשר למחוק',
+      poster: 'תמונה גדולה שתולים על הקיר',
+      pupil: 'ילד שלומד בבית ספר',
+      ruler: 'מודדים איתו ומעבירים קו ישר',
+      school: 'המקום שהולכים אליו ללמוד כל בוקר',
+      scissors: 'גוזרים איתם נייר',
+      teacher: 'מלמדת אותנו בכיתה',
+      test: 'בודק כמה למדנו',
+      chair: 'יש לו ארבע רגליים, ויושבים עליו',
+      television: 'רואים בה סרטים ותוכניות',
+      star: 'מאיר בשמיים בלילה',
+      camp: 'בחופש הגדול הולכים לשם כל בוקר',
+      big: 'ההפך של "קטן"',
+      small: 'ההפך של "גדול"',
+      best: 'יותר טוב מכולם',
     };
     const CAT_PICS = { cheese: '<span class="emo">🧀</span>' };
     const FINALS = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
