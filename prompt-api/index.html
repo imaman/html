@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Write Me a Poem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --paper: #f8f6f1;
+      --ink: #1f1d1a;
+      --muted: #77716a;
+      --faint: #e6e1d8;
+      --field: #ffffff;
+      --accent: #a8462a;
+      --accent-ink: #ffffff;
+      --ok: #3f7d4e;
+      --warn: #b0802a;
+      --err: #b23b3b;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --paper: #161513;
+        --ink: #ece8e1;
+        --muted: #9a948b;
+        --faint: #2c2a26;
+        --field: #1e1d1a;
+        --accent: #e0805f;
+        --accent-ink: #1a1410;
+      }
+    }
+    :root[data-theme="dark"] {
+      --paper: #161513;
+      --ink: #ece8e1;
+      --muted: #9a948b;
+      --faint: #2c2a26;
+      --field: #1e1d1a;
+      --accent: #e0805f;
+      --accent-ink: #1a1410;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10vh 16px 48px;
+      flex: 1;
+    }
+
+    .eyebrow {
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      line-height: 1.05;
+      letter-spacing: -0.015em;
+      margin: 0 0 40px;
+    }
+    h1 em { color: var(--accent); }
+
+    form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    input[type="text"] {
+      flex: 1 1 260px;
+      min-width: 0;
+      font: inherit;
+      font-size: 1.05rem;
+      color: var(--ink);
+      background: var(--field);
+      border: 1px solid var(--faint);
+      border-radius: 10px;
+      padding: 14px 16px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input[type="text"]::placeholder { color: var(--muted); }
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    button {
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 500;
+      border-radius: 10px;
+      padding: 14px 20px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: opacity .15s, background .15s, border-color .15s;
+      white-space: nowrap;
+    }
+    button:disabled { opacity: .4; cursor: default; }
+    .primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .primary:not(:disabled):hover { opacity: .9; }
+    .secondary {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--faint);
+    }
+    .secondary:not(:disabled):hover { border-color: var(--muted); }
+
+    .suggestions {
+      margin: 14px 2px 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .suggestions button {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+      font-weight: 400;
+      color: var(--muted);
+      text-decoration: underline;
+      text-decoration-color: var(--faint);
+      text-underline-offset: 3px;
+    }
+    .suggestions button:not(:disabled):hover {
+      color: var(--ink);
+      text-decoration-color: var(--muted);
+    }
+
+    .poem-wrap {
+      margin-top: 48px;
+      min-height: 12em;
+    }
+    .poem-label {
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 18px;
+      min-height: 1em;
+    }
+    .poem {
+      font-family: var(--serif);
+      font-size: clamp(1.2rem, 1.9vw, 1.45rem);
+      line-height: 1.35;
+      padding-left: 24px;
+      border-left: 2px solid var(--faint);
+    }
+    .poem:empty { border-left-color: transparent; }
+    /* The poem is laid out in bands of two columns: fill left, then right, then a new band below. */
+    .band {
+      display: grid;
+      grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+      column-gap: 56px;
+      align-items: start;
+    }
+    .band + .band { margin-top: 1.6em; }
+    .line {
+      padding-left: 1.2em;
+      text-indent: -1.2em;   /* wrapped lines hang, so they read as one verse line */
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+    }
+    .line + .line { margin-top: 0.4em; }   /* space between verse lines, tight within a wrapped one */
+    .line.gap { height: 0.6em; }
+    .poem.fade { animation: fade .4s ease; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+    .caret {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      vertical-align: -0.18em;
+      margin-left: 2px;
+      background: var(--accent);
+      animation: blink 1s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    footer {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 28px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--muted);
+      flex: none;
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.warn { background: var(--warn); }
+    .dot.err { background: var(--err); }
+    code { font-size: 0.95em; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .caret, .poem.fade { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">On-device AI &middot; Prompt API</p>
+    <h1>Write me a <em>poem</em>.</h1>
+
+    <form id="form" autocomplete="off">
+      <input id="topic" type="text" placeholder="A style, theme, or topic…" aria-label="Style, theme, or topic" />
+      <button id="write" class="primary" type="submit" disabled>Write</button>
+      <button id="lucky" class="secondary" type="button">I feel lucky</button>
+    </form>
+
+    <p class="suggestions" id="suggestions">
+      Try:
+      <button type="button">a haiku about coffee</button> ·
+      <button type="button">Shakespearean sonnet on Mondays</button> ·
+      <button type="button">a limerick about JavaScript</button>
+    </p>
+
+    <section class="poem-wrap" aria-live="polite">
+      <p class="poem-label" id="label"></p>
+      <div class="poem" id="poem"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="dot" id="dot"></span>
+    <span id="status">Checking for the built-in model…</span>
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const form = $("form"), topicEl = $("topic"), writeBtn = $("write"), luckyBtn = $("lucky");
+    const poemEl = $("poem"), labelEl = $("label"), statusEl = $("status"), dotEl = $("dot");
+
+    const SYSTEM_PROMPT =
+      "You are a gifted poet. You write short, original poems of 4 to 12 lines. " +
+      "Reply with the poem only: no title, no introduction, no explanation, no markdown.";
+
+    const LANG = [{ type: "text", languages: ["en"] }];
+
+    let baseSession = null;   // created once, cloned per poem for a clean context
+    let controller = null;    // aborts the in-flight generation
+    let busy = false;
+
+    function setStatus(text, kind = "") {
+      statusEl.textContent = text;
+      dotEl.className = "dot " + kind;
+    }
+
+    function setBusy(on) {
+      busy = on;
+      topicEl.disabled = on;
+      luckyBtn.disabled = on;
+      for (const b of $("suggestions").querySelectorAll("button")) b.disabled = on;
+      writeBtn.textContent = on ? "Stop" : "Write";
+      writeBtn.type = on ? "button" : "submit";
+      writeBtn.disabled = on ? false : !topicEl.value.trim();
+    }
+
+    // ---- Model setup -------------------------------------------------------
+
+    async function checkAvailability() {
+      if (!("LanguageModel" in self)) {
+        setStatus("The Prompt API isn't available in this browser. Try Chrome with built-in AI enabled.", "err");
+        writeBtn.disabled = luckyBtn.disabled = true;
+        return;
+      }
+      let a;
+      try {
+        a = await LanguageModel.availability({ expectedInputs: LANG, expectedOutputs: LANG });
+      } catch {
+        a = await LanguageModel.availability();
+      }
+      if (a === "available") setStatus("Gemini Nano is ready, running locally in your browser.", "ok");
+      else if (a === "downloadable" || a === "downloading")
+        setStatus("The model will download the first time you ask for a poem.", "warn");
+      else {
+        setStatus("The on-device model isn't available on this device.", "err");
+        writeBtn.disabled = luckyBtn.disabled = true;
+      }
+    }
+
+    async function getBaseSession(signal) {
+      if (baseSession) return baseSession;
+      const options = {
+        initialws: [{ role: "system", content: SYSTEM_PROMPT }],
+        expectedInputs: LANG,
+        expectedOutputs: LANG,
+        signal,
+        monitor(m) {
+          m.addEventListener("downloadprogress", (e) => {
+            setStatus(`Downloading model… ${Math.round(e.loaded * 100)}%`, "warn");
+          });
+        },
+      };
+      baseSession = await LanguageModel.create(options);
+      setStatus("Gemini Nano is ready, running locally in your browser.", "ok");
+      return baseSession;
+    }
+
+    // ---- Generation --------------------------------------------------------
+
+    function clean(text) {
+      return text
+        .replace(/^\s+/, "")
+        .replace(/\*\*|__/g, "")
+        .replace(/^#+\s*/gm, "");
+    }
+
+    const footerEl = document.querySelector("footer");
+    let shown = { text: "", streaming: false };
+
+    function div(cls) {
+      const d = document.createElement("div");
+      d.className = cls;
+      return d;
+    }
+
+    // Height of one column band: whatever is left above the footer, but at least ~6 lines.
+    function bandHeight() {
+      const lh = parseFloat(getComputedStyle(poemEl).lineHeight);
+      const top = poemEl.getBoundingClientRect().top + window.scrollY;
+      const avail = window.innerHeight - top - footerEl.offsetHeight - 8;
+      return Math.max(avail, lh * 6);
+    }
+
+    // Lays the poem out column by column: fill the left column up to the band height,
+    // then the right one, then start a new two-column band underneath.
+    function render(text, streaming) {
+      shown = { text, streaming };
+      poemEl.textContent = "";
+      const lines = clean(text).split(/\r\n|[\r\n\u2028\u2029]/);
+      if (!text && !streaming) return;
+
+      const cols = window.matchMedia("(max-width: 640px)").matches ? 1 : 2;
+      const maxH = bandHeight();
+      let band, col, colIdx = cols - 1;
+
+      const nextCol = () => {
+        if (++colIdx >= cols) {
+          band = div("band");
+          band.style.setProperty("--cols", cols);
+          poemEl.appendChild(band);
+          colIdx = 0;
+        }
+        col = div("col");
+        band.appendChild(col);
+      };
+      nextCol();
+
+      let last = null;
+      for (const line of lines) {
+        const isGap = !line.trim();
+        if (isGap && !col.firstChild) continue;          // never start a column with a blank line
+        const el = div(isGap ? "line gap" : "line");
+        el.textContent = line;
+        col.appendChild(el);
+        if (col.offsetHeight > maxH && col.childElementCount > 1) {
+          el.remove();
+          nextCol();
+          if (isGap) continue;
+          col.appendChild(el);
+        }
+        if (!isGap) last = el;
+      }
+
+      if (streaming) {
+        const caret = document.createElement("span");
+        caret.className = "caret";
+        (last || col).appendChild(caret);
+      }
+    }
+
+    let resizeTimer;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => render(shown.text, shown.streaming), 100);
+    });
+
+    async function writePoem(prompt, label) {
+      controller = new AbortController();
+      setBusy(true);
+      labelEl.textContent = label;
+      poemEl.classList.remove("fade");
+      void poemEl.offsetWidth;
+      poemEl.classList.add("fade");
+      render("", true);
+
+      let text = "";
+      try {
+        const base = await getBaseSession(controller.signal);
+        const session = await base.clone({ signal: controller.signal });
+        const t0 = performance.now();
+        const stream = session.promptStreaming(prompt, { signal: controller.signal });
+        for await (const chunk of stream) {
+          // Current Chrome streams deltas; very old builds streamed the full text so far.
+          text = text && chunk.startsWith(text) ? chunk : text + chunk;
+          render(text, true);
+        }
+        session.destroy();
+        console.log("Raw model output:", JSON.stringify(text));
+        const secs = ((performance.now() - t0) / 1000).toFixed(1);
+        setStatus(`Written on-device in ${secs}s. No server involved.`, "ok");
+      } catch (err) {
+        if (err.name === "AbortError") {
+          setStatus("Stopped.", "");
+        } else {
+          console.error(err);
+          setStatus(
+            /crashed/i.test(err.message)
+              ? "Chrome has disabled the on-device model after repeated crashes (see chrome://crashes)."
+              : `Something went wrong: ${err.message}`,
+            "err"
+          );
+        }
+      } finally {
+        render(text, false);
+        controller = null;
+        setBusy(false);
+      }
+    }
+
+    // ---- Wiring ------------------------------------------------------------
+
+    topicEl.addEventListener("input", () => {
+      if (!busy) writeBtn.disabled = !topicEl.value.trim();
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const topic = topicEl.value.trim();
+      if (!topic || busy) return;
+      writePoem(`Write a short poem. Style, theme or topic: ${topic}`, topic);
+    });
+
+    writeBtn.addEventListener("click", () => {
+      if (busy && controller) controller.abort();
+    });
+
+    luckyBtn.addEventListener("click", () => {
+      writePoem(
+        "Write a short poem about anything you like. Choose your own subject, form and mood. Surprise me.",
+        "Feeling lucky"
+      );
+    });
+
+    $("suggestions").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b || busy) return;
+      topicEl.value = b.textContent;
+      writeBtn.disabled = false;
+      form.requestSubmit();
+    });
+
+    checkAvailability();
+    topicEl.focus();
+  </script>
+</body>
+</html>
