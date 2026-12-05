@@ -264,7 +264,10 @@
 
     const SYSTEM_PROMPT =
       "You are a gifted poet. You write short, original poems of 4 to 12 lines. " +
-      "Reply with the poem only: no title, no introduction, no explanation, no markdown.";
+      "Reply with the poem only: no title, no introduction, no explanation, no translation, " +
+      "no notes before or after it, no markdown. Your first word is the poem's first word.";
+
+    const POEM_ONLY = " Reply with the poem only.";
 
     const LANG = [{ type: "text", languages: ["en"] }];
 
@@ -313,7 +316,19 @@
     async function getBaseSession(signal) {
       if (baseSession) return baseSession;
       const options = {
-        initialws: [{ role: "system", content: SYSTEM_PROMPT }],
+        initialPrompts: [
+          { role: "system", content: SYSTEM_PROMPT },
+          // One worked example: small models copy the shape of an answer more reliably than they follow rules.
+          { role: "user", content: "Write a short poem. Style, theme or topic: rain on a tin roof" },
+          {
+            role: "assistant",
+            content:
+              "A thousand fingers drum the night,\n" +
+              "a restless song in silver light;\n" +
+              "the roof becomes a tambourine,\n" +
+              "and I lie listening in between.",
+          },
+        ],
         expectedInputs: LANG,
         expectedOutputs: LANG,
         signal,
@@ -421,7 +436,7 @@
         const base = await getBaseSession(controller.signal);
         const session = await base.clone({ signal: controller.signal });
         const t0 = performance.now();
-        const stream = session.promptStreaming(prompt, { signal: controller.signal });
+        const stream = session.promptStreaming(prompt + POEM_ONLY, { signal: controller.signal });
         for await (const chunk of stream) {
           // Current Chrome streams deltas; very old builds streamed the full text so far.
           text = text && chunk.startsWith(text) ? chunk : text + chunk;
